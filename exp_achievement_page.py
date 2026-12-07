@@ -5,20 +5,23 @@ import matplotlib.dates as mdates
 
 
 def plot_experience_gantt(roles):
-    """True-scale horizontal Gantt chart with direct duration labels (zero hover required)."""
+    """True-scale horizontal Gantt chart with direct duration labels (transparent light/dark safe)."""
     plt.rcParams["font.family"] = "serif"
     plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
 
+    txt_primary = "#7D91A3"
+    grid_col = "#7D91A3"
+
     track_colors = {
-        "Academic Research": "#4F6D44",
-        "Data & Analytics": "#2A7B7B",
-        "AI & Software": "#475569",
-        "Training": "#C28538",
+        "Academic Research": "#5E8450",
+        "Data & Analytics": "#358F8F",
+        "AI & Software": "#5C7388",
+        "Training": "#CC8B3C",
     }
 
     fig, ax = plt.subplots(figsize=(11.2, 4.3), dpi=200)
-    fig.patch.set_facecolor("#FFFFFF")
-    ax.set_facecolor("#FFFFFF")
+    fig.patch.set_alpha(0.0)
+    ax.patch.set_alpha(0.0)
 
     y_pos = list(range(len(roles)))
 
@@ -34,7 +37,7 @@ def plot_experience_gantt(roles):
             left=mdates.date2num(start_dt),
             height=0.50,
             color=col,
-            edgecolor="#1E293B",
+            edgecolor=grid_col,
             linewidth=0.75,
             alpha=0.92,
             zorder=3,
@@ -46,45 +49,52 @@ def plot_experience_gantt(roles):
             va="center",
             ha="left",
             fontsize=8.3,
-            color="#334155",
+            color=txt_primary,
         )
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels(
         [f"{r['Role']}\n({r['ShortOrg']})" for r in roles],
         fontsize=8.6,
-        color="#1E293B",
+        color=txt_primary,
     )
     ax.invert_yaxis()
 
     ax.set_xlim(mdates.date2num(datetime(2017, 11, 1)), mdates.date2num(datetime(2028, 7, 1)))
     ax.xaxis.set_major_locator(mdates.YearLocator(1))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.tick_params(axis="x", labelsize=8.6, colors="#475569")
+    ax.tick_params(axis="x", labelsize=8.6, colors=txt_primary)
     ax.tick_params(axis="y", length=0, pad=8)
-    ax.grid(axis="x", linestyle="--", alpha=0.3, color="#94A3B8")
+    ax.grid(axis="x", linestyle="--", alpha=0.25, color=grid_col)
 
     for spine in ["top", "right"]:
         ax.spines[spine].set_visible(False)
-    ax.spines["left"].set_color("#CBD5E1")
-    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.spines["left"].set_color(grid_col)
+    ax.spines["left"].set_alpha(0.4)
+    ax.spines["bottom"].set_color(grid_col)
+    ax.spines["bottom"].set_alpha(0.4)
 
     handles = [
-        plt.Rectangle((0, 0), 1, 1, facecolor=col, edgecolor="#1E293B", linewidth=0.7, label=lbl)
+        plt.Rectangle((0, 0), 1, 1, facecolor=col, edgecolor=grid_col, linewidth=0.7, label=lbl)
         for lbl, col in track_colors.items()
     ]
-    ax.legend(handles=handles, loc="lower left", ncol=4, frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.0)
+    leg = ax.legend(handles=handles, loc="lower left", ncol=4, frameon=False, fontsize=8.2)
+    for text in leg.get_texts():
+        text.set_color(txt_primary)
 
-    ax.set_title("Academic & Industry Experience Duration (2018 – Present)", loc="left", fontsize=11.2, fontweight="bold", color="#1E293B", pad=10)
+    ax.set_title("Academic & Industry Experience Duration (2018 – Present)", loc="left", fontsize=11.2, fontweight="bold", color=txt_primary, pad=10)
 
     plt.tight_layout()
     return fig
 
 
 def plot_honors_timeline():
-    """Publication-grade chronological dot-timeline for honors and awards."""
+    """Publication-grade chronological dot-timeline for honors and awards (transparent light/dark safe)."""
     plt.rcParams["font.family"] = "serif"
     plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
+
+    txt_primary = "#7D91A3"
+    grid_col = "#7D91A3"
 
     honors = [
         ("Champion (¥100k Prize) | ISAS 2026 Challenge", "2026-10-01", "Oct 2026", "Research"),
@@ -106,24 +116,24 @@ def plot_honors_timeline():
     categories = [h[3] for h in honors_sorted]
 
     cat_colors = {
-        "Research": "#4F6D44",
-        "Industry": "#2A7B7B",
-        "Scholarship": "#C28538",
-        "Competition": "#475569",
-        "Fellowship": "#7C6F64",
+        "Research": "#5E8450",
+        "Industry": "#358F8F",
+        "Scholarship": "#CC8B3C",
+        "Competition": "#5C7388",
+        "Fellowship": "#8C786A",
     }
 
     fig, ax = plt.subplots(figsize=(11.2, 5.2), dpi=200)
-    fig.patch.set_facecolor("#FFFFFF")
-    ax.set_facecolor("#FFFFFF")
+    fig.patch.set_alpha(0.0)
+    ax.patch.set_alpha(0.0)
 
     y_pos = list(range(len(honors_sorted)))
     min_date = datetime(2013, 10, 1)
 
     for y, d, d_str, cat in zip(y_pos, dates, date_strs, categories):
         col = cat_colors[cat]
-        ax.hlines(y, min_date, d, color="#CBD5E1", linewidth=1.4, zorder=1)
-        ax.scatter(d, y, color=col, s=110, edgecolors="#1E293B", linewidth=0.9, zorder=3)
+        ax.hlines(y, min_date, d, color=grid_col, alpha=0.45, linewidth=1.4, zorder=1)
+        ax.scatter(d, y, color=col, s=110, edgecolors=grid_col, linewidth=0.9, zorder=3)
         ax.annotate(
             f" {d_str}",
             xy=(d, y),
@@ -132,30 +142,35 @@ def plot_honors_timeline():
             va="center",
             ha="left",
             fontsize=8.6,
-            color="#334155",
+            color=txt_primary,
         )
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=8.8, color="#1E293B")
+    ax.set_yticklabels(labels, fontsize=8.8, color=txt_primary)
     ax.set_xlim(min_date, datetime(2028, 6, 1))
     ax.xaxis.set_major_locator(mdates.YearLocator(2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.tick_params(axis="x", colors="#475569", labelsize=8.8)
+    ax.tick_params(axis="x", colors=txt_primary, labelsize=8.8)
     ax.tick_params(axis="y", length=0, pad=8)
 
-    ax.grid(axis="x", linestyle="--", alpha=0.32, color="#94A3B8")
+    ax.grid(axis="x", linestyle="--", alpha=0.25, color=grid_col)
     for spine in ["top", "right"]:
         ax.spines[spine].set_visible(False)
-    ax.spines["left"].set_color("#CBD5E1")
-    ax.spines["bottom"].set_color("#CBD5E1")
-    ax.set_xlabel("Year", fontsize=9.0, color="#334155", labelpad=6)
+    ax.spines["left"].set_color(grid_col)
+    ax.spines["left"].set_alpha(0.4)
+    ax.spines["bottom"].set_color(grid_col)
+    ax.spines["bottom"].set_alpha(0.4)
+    ax.set_xlabel("Year", fontsize=9.0, color=txt_primary, labelpad=6)
 
     handles = [
-        plt.Line2D([0], [0], marker="o", color="w", label=cat, markerfacecolor=col, markersize=7.5, markeredgecolor="#1E293B")
+        plt.Line2D([0], [0], marker="o", color="none", label=cat, markerfacecolor=col, markersize=7.5, markeredgecolor=grid_col)
         for cat, col in cat_colors.items()
     ]
-    ax.legend(handles=handles, loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.2, ncol=2)
-    ax.set_title("Honors & Awards Chronology (2014 – 2026)", loc="left", fontsize=11.2, fontweight="bold", color="#1E293B", pad=10)
+    leg = ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=8.2, ncol=2)
+    for text in leg.get_texts():
+        text.set_color(txt_primary)
+
+    ax.set_title("Honors & Awards Chronology (2014 – 2026)", loc="left", fontsize=11.2, fontweight="bold", color=txt_primary, pad=10)
 
     plt.tight_layout()
     return fig
@@ -263,7 +278,7 @@ def exp_achievement_page():
     ]
 
     fig_gantt = plot_experience_gantt(roles)
-    st.pyplot(fig_gantt, use_container_width=True)
+    st.pyplot(fig_gantt, use_container_width=True, transparent=True)
     plt.close(fig_gantt)
 
     st.subheader("Selected Industry Experience")
@@ -272,7 +287,7 @@ def exp_achievement_page():
             f"""
             <div class="academic-card">
                 <strong>{role['Role']}</strong>, {role['Organization']}
-                <span style="float: right; color: #64748B; font-size: 0.88rem;">{role['DisplayDate']}</span><br>
+                <span style="float: right; color: var(--slate-muted); font-size: 0.88rem;">{role['DisplayDate']}</span><br>
                 <div style="margin-top: 0.35rem;">{role['Summary']}</div>
             </div>
             """,
@@ -281,7 +296,7 @@ def exp_achievement_page():
 
     st.markdown("---")
     fig_honors = plot_honors_timeline()
-    st.pyplot(fig_honors, use_container_width=True)
+    st.pyplot(fig_honors, use_container_width=True, transparent=True)
     plt.close(fig_honors)
 
 
