@@ -1,182 +1,181 @@
 import streamlit as st
 import pandas as pd
-import plotly.graph_objects as go
-import plotly.express as px
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+
+def plot_education_summary():
+    """Two-panel academic visual: Degree Progression Ladder + Calibrated GPA Chart."""
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
+
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(11.2, 3.4), dpi=200, gridspec_kw={"width_ratios": [1.15, 1.0]}
+    )
+    fig.patch.set_facecolor("#FFFFFF")
+    for ax in (ax1, ax2):
+        ax.set_facecolor("#FFFFFF")
+
+    # Left panel: Degree progression ladder
+    steps = [
+        (0, "B.Sc. in Computer Science & Engineering", "Daffodil International University | 2014 – 2018", "#64748B"),
+        (1, "M.Sc. in Applied Statistics & Data Science", "Jahangirnagar University | 2021 – 2022", "#2A7B7B"),
+        (2, "Ph.D. in Intelligent Systems & Control", "Gunma University, Japan | Oct 2025 – Exp. Sep 2028 (MEXT)", "#4F6D44"),
+    ]
+
+    ax1.plot([0.12, 0.12], [0, 2], color="#CBD5E1", linewidth=2.0, zorder=1)
+    for y, deg, inst, col in steps:
+        ax1.scatter(0.12, y, s=160, color=col, edgecolors="#1E293B", linewidth=1.0, zorder=3)
+        ax1.text(0.22, y + 0.11, deg, fontsize=9.0, fontweight="bold", color="#1E293B", va="center")
+        ax1.text(0.22, y - 0.14, inst, fontsize=8.0, color="#475569", va="center")
+
+    ax1.set_xlim(0, 2.2)
+    ax1.set_ylim(-0.55, 2.55)
+    ax1.axis("off")
+    ax1.set_title("Academic Progression", loc="left", fontsize=10.8, fontweight="bold", color="#1E293B", pad=8)
+
+    # Right panel: Calibrated GPA lollipop chart (0.00 to 4.00 scale)
+    degrees = ["B.Sc. CSE\n(DIU, 2018)", "M.Sc. Applied Stat.\n& DS (JU, 2022)"]
+    gpas = [3.62, 3.71]
+    colors = ["#2A7B7B", "#4F6D44"]
+    y_pos = [0, 1]
+
+    ax2.axvline(4.0, color="#94A3B8", linestyle=":", linewidth=1.2, zorder=1)
+    ax2.text(3.96, 1.38, "Scale Max (4.00)", fontsize=7.8, color="#64748B", ha="right")
+
+    for y, gpa, col in zip(y_pos, gpas, colors):
+        ax2.hlines(y, 0, gpa, color="#CBD5E1", linewidth=3.0, zorder=2)
+        ax2.scatter(gpa, y, s=180, color=col, edgecolors="#1E293B", linewidth=1.0, zorder=4)
+        pct = gpa / 4.0 * 100
+        ax2.text(
+            gpa + 0.10, y, f"{gpa:.2f} / 4.00\n({pct:.1f}%)",
+            va="center", ha="left", fontsize=8.5, fontweight="bold", color="#1E293B"
+        )
+
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(degrees, fontsize=8.8, color="#1E293B")
+    ax2.set_xlim(0, 4.95)
+    ax2.set_ylim(-0.55, 1.65)
+    ax2.set_xticks([0, 1.0, 2.0, 3.0, 4.0])
+    ax2.set_xlabel("Cumulative GPA (4.00 Scale)", fontsize=8.8, color="#334155")
+    ax2.tick_params(axis="y", length=0, pad=8)
+    ax2.tick_params(axis="x", labelsize=8.5, colors="#475569")
+    ax2.grid(axis="x", linestyle="--", alpha=0.3, color="#94A3B8")
+    for spine in ["top", "right"]:
+        ax2.spines[spine].set_visible(False)
+    ax2.spines["left"].set_color("#CBD5E1")
+    ax2.spines["bottom"].set_color("#CBD5E1")
+    ax2.set_title("Completed Degrees: Verified GPA", loc="left", fontsize=10.8, fontweight="bold", color="#1E293B", pad=8)
+
+    plt.tight_layout()
+    return fig
+
+
+def plot_direct_skill_stack():
+    """Zero-hover horizontal bar chart with every verified tool printed directly on canvas."""
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
+
+    skill_groups = [
+        ("Libraries &\nFrameworks", 8, "PyTorch, OpenMMLab, TensorFlow, Keras,\nOpenCV, Pandas, Matplotlib, Seaborn", "#2A7B7B"),
+        ("Applied Statistics\n& Machine Learning", 5, "Statistical Analysis, Deep Learning, Machine Learning,\nComputer Vision, Trend Analysis", "#4F6D44"),
+        ("Data, Visualization\n& Cloud", 5, "ETL, Hadoop, Tableau, Huawei Cloud, Excel", "#C28538"),
+        ("Research Tools &\nEnvironments", 4, "LaTeX, Docker, Linux, Shell Scripting", "#475569"),
+        ("Programming\nLanguages", 3, "Python, SQL, Java", "#64748B"),
+    ]
+
+    fig, ax = plt.subplots(figsize=(11.2, 4.2), dpi=200)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
+
+    y_pos = list(range(len(skill_groups)))
+    for y, (domain, count, tools, col) in zip(y_pos, skill_groups):
+        ax.barh(y, count, height=0.52, color=col, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
+        ax.text(count / 2, y, str(count), va="center", ha="center", color="#FFFFFF", fontsize=9.2, fontweight="bold", zorder=4)
+        ax.text(count + 0.35, y, tools, va="center", ha="left", color="#1E293B", fontsize=8.6, linespacing=1.35)
+
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels([g[0] for g in skill_groups], fontsize=9.0, fontweight="bold", color="#1E293B")
+    ax.invert_yaxis()
+    ax.set_xlim(0, 21.5)
+    ax.set_xticks([0, 2, 4, 6, 8])
+    ax.set_xlabel("Verified Competencies per Domain (Exact Stack Shown Inline)", fontsize=8.8, color="#475569")
+    ax.tick_params(axis="y", length=0, pad=10)
+    ax.tick_params(axis="x", labelsize=8.5, colors="#475569")
+    ax.grid(axis="x", linestyle="--", alpha=0.25, color="#94A3B8")
+
+    for spine in ["top", "right"]:
+        ax.spines[spine].set_visible(False)
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.set_title("Technical Stack Coverage (Verified CV Stack)", loc="left", fontsize=11.2, fontweight="bold", color="#1E293B", pad=10)
+
+    plt.tight_layout()
+    return fig
+
+
+def plot_certifications_breakdown(df_courses):
+    """Compact horizontal bar overview of certifications and workshops with direct labels."""
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
+
+    summary = [
+        ("Data Science & Statistics", 5, "2020 (Coursera Specializations)", "#4F6D44"),
+        ("Training & Workshops", 4, "2021 – 2024 (QWorld, Hertie, SDG AI, OdinSchool)", "#C28538"),
+        ("AI & Deep Learning", 3, "2020 (DeepLearning.AI, Univ. of Washington)", "#2A7B7B"),
+        ("Big Data & Programming", 3, "2020 (Cloudera, Google, Univ. of Michigan)", "#475569"),
+        ("Language & Industry", 2, "2024 (IELTS Academic 6.5, Huawei IP Network)", "#64748B"),
+    ]
+
+    fig, ax = plt.subplots(figsize=(11.2, 2.85), dpi=200)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
+
+    y_pos = list(range(len(summary)))
+    for y, (cat, cnt, detail, col) in zip(y_pos, summary):
+        ax.barh(y, cnt, height=0.54, color=col, edgecolor="#1E293B", linewidth=0.7, alpha=0.9, zorder=3)
+        ax.text(cnt + 0.18, y, f"{cnt}  |  {detail}", va="center", ha="left", fontsize=8.5, color="#1E293B")
+
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels([s[0] for s in summary], fontsize=8.8, fontweight="bold", color="#1E293B")
+    ax.invert_yaxis()
+    ax.set_xlim(0, 12.2)
+    ax.set_xticks([0, 2, 4, 6])
+    ax.tick_params(axis="y", length=0, pad=8)
+    ax.tick_params(axis="x", labelsize=8.5, colors="#475569")
+    ax.grid(axis="x", linestyle="--", alpha=0.25, color="#94A3B8")
+
+    for spine in ["top", "right"]:
+        ax.spines[spine].set_visible(False)
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.set_title("Selected Certifications, Specializations & Workshops (17 Records)", loc="left", fontsize=11.0, fontweight="bold", color="#1E293B", pad=8)
+
+    plt.tight_layout()
+    return fig
 
 
 def education_skill_page():
     st.title("Education & Skills")
     st.markdown(
-        "<p class='section-subtitle'>Academic credentials, verified technical stack, and selected specializations.</p>",
+        "<p class='section-subtitle'>Academic credentials, calibrated degree metrics, technical stack, and verified coursework.</p>",
         unsafe_allow_html=True,
     )
 
-    # --- Section 1: Education ---
-    st.subheader("Educational Background")
+    fig_edu = plot_education_summary()
+    st.pyplot(fig_edu, use_container_width=True)
+    plt.close(fig_edu)
 
-    st.markdown(
-        """
-        <div class="academic-card">
-            <strong>Ph.D. in Intelligent Systems and Control</strong>, Gunma University, Japan
-            <span style="float: right; color: #4F6D44; font-weight: bold;">Oct 2025 – Present (Expected Sep 2028)</span><br>
-            <em>MEXT (Monbukagakusho) Scholarship Recipient, Government of Japan</em>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    df_education = pd.DataFrame(
-        {
-            "Degree": [
-                "B.Sc. in Computer Science & Engineering\n(Daffodil International University, 2014–2018)",
-                "M.Sc. in Applied Statistics & Data Science\n(Jahangirnagar University, 2021–2022)",
-            ],
-            "ShortLabel": [
-                "B.Sc. in CSE (DIU, 2018)",
-                "M.Sc. in Applied Statistics & DS (JU, 2022)",
-            ],
-            "CGPA": [3.62, 3.71],
-            "Percentage": [3.62 / 4.0 * 100, 3.71 / 4.0 * 100],
-            "Period": ["2014 – 2018", "2021 – 2022"],
-        }
-    )
-
-    # Statistically calibrated horizontal lollipop chart against a true 0-4.00 scale
-    fig_edu = go.Figure()
-
-    for _, row in df_education.iterrows():
-        fig_edu.add_trace(
-            go.Scatter(
-                x=[0, row["CGPA"]],
-                y=[row["ShortLabel"], row["ShortLabel"]],
-                mode="lines",
-                line=dict(color="#94A3B8", width=3),
-                showlegend=False,
-                hoverinfo="skip",
-            )
-        )
-
-    fig_edu.add_trace(
-        go.Scatter(
-            x=df_education["CGPA"],
-            y=df_education["ShortLabel"],
-            mode="markers+text",
-            marker=dict(size=18, color=["#2A7B7B", "#4F6D44"], line=dict(color="#1E293B", width=1.2)),
-            text=[f"  {c:.2f} / 4.00 ({p:.1f}%)" for c, p in zip(df_education["CGPA"], df_education["Percentage"])],
-            textposition="middle right",
-            textfont=dict(size=12, family="Georgia, serif"),
-            hovertemplate=(
-                "<b>%{y}</b><br>"
-                "CGPA: %{x:.2f} / 4.00<extra></extra>"
-            ),
-            showlegend=False,
-        )
-    )
-
-    fig_edu.add_vline(
-        x=4.0,
-        line_dash="dot",
-        line_color="#94A3B8",
-        annotation_text="Scale Max (4.00)",
-        annotation_position="top left",
-    )
-
-    fig_edu.update_layout(
-        title=dict(text="Completed Degrees: Cumulative GPA (4.00 Scale)", font=dict(family="Georgia, serif", size=15)),
-        xaxis=dict(title="CGPA (out of 4.00)", range=[0, 4.65], dtick=0.5, gridcolor="rgba(148,163,184,0.2)"),
-        yaxis=dict(title="", automargin=True),
-        height=270,
-        margin=dict(t=45, l=10, r=20, b=40),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-    )
-    st.plotly_chart(fig_edu, use_container_width=True)
-
-    # --- Section 2: Technical Skills (Factual CV-Derived Coverage) ---
     st.markdown("---")
-    st.subheader("Technical Skills")
 
-    skill_groups = [
-        (
-            "Applied Statistics & Machine Learning",
-            ["Statistical Analysis", "Deep Learning", "Machine Learning", "Computer Vision", "Trend Analysis"],
-            "#4F6D44",
-        ),
-        (
-            "Libraries & Frameworks",
-            ["PyTorch", "OpenMMLab", "TensorFlow", "Keras", "OpenCV", "Pandas", "Matplotlib", "Seaborn"],
-            "#2A7B7B",
-        ),
-        (
-            "Data, Visualization & Cloud",
-            ["ETL", "Hadoop", "Tableau", "Huawei Cloud", "Excel"],
-            "#C28538",
-        ),
-        (
-            "Research Tools & Environments",
-            ["LaTeX", "Docker", "Linux", "Shell Scripting"],
-            "#475569",
-        ),
-        (
-            "Programming Languages",
-            ["Python", "SQL", "Java"],
-            "#64748B",
-        ),
-    ]
+    fig_skills = plot_direct_skill_stack()
+    st.pyplot(fig_skills, use_container_width=True)
+    plt.close(fig_skills)
 
-    df_skills = pd.DataFrame(
-        [
-            {
-                "Domain": domain,
-                "Count": len(items),
-                "Tools": ", ".join(items),
-                "Color": color,
-            }
-            for domain, items, color in skill_groups
-        ]
-    ).sort_values("Count", ascending=True)
-
-    fig_skills = go.Figure(
-        go.Bar(
-            x=df_skills["Count"],
-            y=df_skills["Domain"],
-            orientation="h",
-            marker_color=df_skills["Color"],
-            text=[f" {c} core competencies" for c in df_skills["Count"]],
-            textposition="outside",
-            customdata=df_skills["Tools"],
-            hovertemplate="<b>%{y}</b><br>Stack: %{customdata}<extra></extra>",
-        )
-    )
-    fig_skills.update_layout(
-        title=dict(
-            text="Skill Breadth by Technical Domain (Verified CV Stack)",
-            font=dict(family="Georgia, serif", size=15),
-        ),
-        xaxis=dict(
-            title="Number of Listed Tools & Competencies",
-            range=[0, max(df_skills["Count"]) + 3],
-            dtick=2,
-            gridcolor="rgba(148,163,184,0.2)",
-        ),
-        yaxis=dict(title="", automargin=True),
-        height=310,
-        margin=dict(t=45, l=10, r=20, b=40),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-    )
-    st.plotly_chart(fig_skills, use_container_width=True)
-
-    for domain, items, _ in skill_groups:
-        pills = "".join(f"<span class='tag-pill'>{item}</span>" for item in items)
-        st.markdown(f"**{domain}:** {pills}", unsafe_allow_html=True)
-
-    # --- Section 3: Certifications, Specializations & Workshops ---
     st.markdown("---")
-    st.subheader("Certifications, Specializations & Training")
 
     courses = [
-        ("Language & Industry", "IELTS Academic (Overall 6.5: R-6.0, W-6.0, L-6.5, S-6.5)", "British Council / IDP", "2024", ""),
+        ("Language & Industry", "IELTS Academic (Overall 6.5: R-6.0, W-6.0, L-6.5, S-6.5)", "IELTS", "2024", ""),
         ("Language & Industry", "Huawei Certified Specialist Associate (Presales-IP Network)", "Huawei", "2024", ""),
         ("Training & Workshops", "QBronze Using Qiskit (Quantum Computing & Programming)", "QWorld", "Feb 2024", ""),
         ("Training & Workshops", "Data Science Summer School", "Hertie School Data Science Lab", "Aug 2023", ""),
@@ -194,43 +193,28 @@ def education_skill_page():
         ("Big Data & Programming", "Google IT Automation with Python Specialization", "Google", "2020", "https://www.coursera.org/account/accomplishments/professional-cert/3KACK4SUQS7R"),
         ("Big Data & Programming", "Python 3 Programming Specialization", "University of Michigan", "2020", "https://www.coursera.org/account/accomplishments/specialization/55BUEDDL4PK3"),
     ]
-
     df_courses = pd.DataFrame(courses, columns=["Category", "Title", "Provider", "Year", "Credential URL"])
-    df_courses["Label"] = df_courses["Title"] + "<br>" + df_courses["Provider"] + " (" + df_courses["Year"] + ")"
 
-    fig_tree = px.treemap(
-        df_courses,
-        path=["Category", "Label"],
-        values=[1] * len(df_courses),
-        color="Category",
-        color_discrete_map={
-            "Data Science & Statistics": "#4F6D44",
-            "AI & Deep Learning": "#2A7B7B",
-            "Big Data & Programming": "#64748B",
-            "Training & Workshops": "#C28538",
-            "Language & Industry": "#7C6F64",
+    fig_certs = plot_certifications_breakdown(df_courses)
+    st.pyplot(fig_certs, use_container_width=True)
+    plt.close(fig_certs)
+
+    st.markdown("<div style='height: 0.4rem;'></div>", unsafe_allow_html=True)
+    selected_cat = st.radio(
+        "Filter credentials by category",
+        ["All"] + list(df_courses["Category"].unique()),
+        horizontal=True,
+    )
+    filtered = df_courses if selected_cat == "All" else df_courses[df_courses["Category"] == selected_cat]
+
+    st.dataframe(
+        filtered,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Credential URL": st.column_config.LinkColumn("Verification", display_text="Verify Link")
         },
-        custom_data=["Provider", "Year"],
     )
-    fig_tree.update_traces(
-        hovertemplate="<b>%{label}</b><br>Provider: %{customdata[0]}<br>Year: %{customdata[1]}<extra></extra>"
-    )
-    fig_tree.update_layout(
-        height=540,
-        margin=dict(t=20, l=5, r=5, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-    )
-    st.plotly_chart(fig_tree, use_container_width=True)
-
-    with st.expander("View Complete Verification List & Credential Links"):
-        st.dataframe(
-            df_courses[["Category", "Title", "Provider", "Year", "Credential URL"]],
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Credential URL": st.column_config.LinkColumn("Verification Link", display_text="Verify")
-            },
-        )
 
 
 if __name__ == "__main__":
