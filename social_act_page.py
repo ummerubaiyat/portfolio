@@ -1,96 +1,172 @@
 import streamlit as st
-from streamlit_sortables import sort_items
+import pandas as pd
+import plotly.express as px
+
 
 def social_act_page():
-    st.title("Leadership Experience")
+    st.title("Mentoring, Outreach & Activities")
+    st.markdown(
+        "<p class='section-subtitle'>STEAM education outreach in Japan, mentoring, invited talks, and community volunteering.</p>",
+        unsafe_allow_html=True,
+    )
 
-    data_leadership = [
-        'Campus Ambassador (DIU),\n Google Developer Group Sonargaon\n (April 2, 2018 – Dec 30, 2018)',
-        'Vice President,\n DIU Girls Programming Club\n (2017 – 2018)',
-        'Campus Ambassador (DIU), \n BRAC (Urban Innovation Challenge 2016)',
-        'Campus Ambassador (DIU), \n Take Back the Tech Bangladesh \n November 2, 2017, to Dec 30, 2018',
+    # Quantitative summary of community engagements
+    engagement_counts = pd.DataFrame(
+        {
+            "Category": [
+                "Community Volunteering",
+                "Campus Leadership",
+                "Japan STEAM & Language Outreach",
+                "Invited Talks",
+                "Technical Mentoring",
+            ],
+            "Engagements": [10, 3, 3, 3, 1],
+        }
+    ).sort_values("Engagements", ascending=True)
+
+    fig_eng = px.bar(
+        engagement_counts,
+        x="Engagements",
+        y="Category",
+        orientation="h",
+        color="Category",
+        color_discrete_sequence=["#C28538", "#64748B", "#4F6D44", "#2A7B7B", "#475569"],
+        text="Engagements",
+    )
+    fig_eng.update_traces(textposition="outside")
+    fig_eng.update_layout(
+        title=dict(text="Overview of Outreach, Mentoring & Community Contributions", font=dict(family="Georgia, serif", size=15)),
+        xaxis=dict(title="Number of Roles / Sessions", range=[0, 12], dtick=2, gridcolor="rgba(148,163,184,0.2)"),
+        yaxis=dict(title="", automargin=True),
+        showlegend=False,
+        height=270,
+        margin=dict(t=45, l=10, r=20, b=35),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    st.plotly_chart(fig_eng, use_container_width=True)
+
+    # --- Mentoring & Invited Talks ---
+    col_m, col_t = st.columns(2, gap="medium")
+
+    with col_m:
+        st.subheader("Mentoring")
+        st.markdown(
+            """
+            <div class="academic-card-teal">
+                <strong>Mentor, Women in Tech</strong><br>
+                <em>Huawei Technologies (Bangladesh) Ltd. (Huawei South Asia &amp; UNESCO) | 2023</em><br><br>
+                Supported participants in exploring topics such as 5G, AI, and cloud computing within
+                an inclusive learning environment.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with col_t:
+        st.subheader("Invited Talks")
+        talks = [
+            (
+                "Guest Speaker, Spring Orientation Program",
+                "Daffodil International University (DIU) | Jan 2025",
+                "Spoke as an alumna sharing reflections and encouragement with incoming students.",
+            ),
+            (
+                "Guest Speaker, Global AI Bootcamp",
+                "Microsoft Bangladesh | Dec 2019",
+                "Shared an introductory session on Creating Applications that can See, Hear, Speak and Understand Using Azure Cognitive Services.",
+            ),
+            (
+                "Speaker, Women Techmakers Bangladesh",
+                "Apr 2017",
+                "Participated in the Telling Our Story session, sharing experiences from early technical work.",
+            ),
+        ]
+        for title, meta, desc in talks:
+            st.markdown(
+                f"""
+                <div class="academic-card">
+                    <strong>{title}</strong><br>
+                    <em>{meta}</em><br>
+                    <div style="margin-top: 0.3rem;">{desc}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # --- Leadership & Volunteering ---
+    st.markdown("---")
+    st.subheader("Leadership & Volunteering")
+
+    col_jp, col_bd = st.columns(2, gap="medium")
+
+    with col_jp:
+        st.markdown("#### Recent Outreach & Volunteering")
+        recent_items = [
+            ("English Exchange Facilitator", "Gunma University Elementary School, Japan", "May & Dec 2026", None),
+            ("Volunteer Instructor, STEAM Robotics Workshop", "Takasaki High School, Japan (Featured in Jomo News)", "2026", "https://www.jomo-news.co.jp/articles/-/861242"),
+            ("English Exchange Facilitator (Global Studies)", "Isezaki Municipal Yotsuba Gakuen Secondary School, Japan", "Dec 2025", None),
+            ("Volunteer", "SDG AI Lab", "2023", None),
+        ]
+        for role, org, date_str, url in recent_items:
+            link_part = f" &middot; <a href='{url}' target='_blank'>Article</a>" if url else ""
+            st.markdown(
+                f"""
+                <div class="academic-card">
+                    <strong>{role}</strong><br>
+                    <span style="color: #64748B;">{org} | {date_str}{link_part}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    with col_bd:
+        st.markdown("#### Campus Leadership & Earlier Volunteering")
+        earlier_items = [
+            ("Campus Ambassador (DIU)", "Google Developer Group Sonargaon", "Apr – Dec 2018"),
+            ("Campus Ambassador (DIU)", "Take Back the Tech Bangladesh", "2017 – 2018"),
+            ("Campus Ambassador (DIU)", "BRAC Urban Innovation Challenge, Dhaka", "2016"),
+            ("Anchor", "Safe Net For Children, UNICEF", "2018"),
+            ("Facilitator / Volunteer", "WEDU Global", "2017 – 2020"),
+            ("Volunteer", "GDG Sonargaon, Google Developer Groups", "2016 – 2019"),
+            ("Volunteer", "DIU Higher Study Society", "2016 – 2018"),
+            ("Volunteer", "Wi-STEM: Women In STEM", "2016 – 2017"),
+            ("Volunteer", "BRAC Urban Innovation Challenge, Dhaka", "2016"),
+            ("Volunteer", "17th ICCIT, IEEE", "2014"),
+            ("Volunteer", "Pothokoli Foundation", "2012 – 2014"),
+            ("Volunteer", "Bangladesh Girl Guides Association", "2008"),
+        ]
+        df_earlier = pd.DataFrame(earlier_items, columns=["Role", "Organization", "Period"])
+        st.dataframe(df_earlier, use_container_width=True, hide_index=True)
+
+    # --- Activity Photo Gallery ---
+    st.markdown("---")
+    st.subheader("Activity Gallery")
+
+    gallery = [
+        ("https://i.imgur.com/hbcMHOt.jpeg", "KolpoKoushol: AI Music & Sequence Modeling"),
+        ("https://i.imgur.com/SupTGWZ.jpeg", "Huawei Team Recognition"),
+        ("https://i.imgur.com/Mh5vrhi.jpeg", "Women Techmakers Bangladesh"),
+        ("https://i.imgur.com/cS2UoJf.jpeg", "National Hackathon 2016 (2nd Runner-Up)"),
+        ("https://i.imgur.com/pZJoHpN.jpeg", "Electric Solar Vehicle Championship (ESVC)"),
+        ("https://i.imgur.com/IDPZTKe.jpeg", "Microsoft Global AI Bootcamp Session"),
+        ("https://i.imgur.com/PtNfpDU.jpeg", "Microsoft Bangladesh Guest Speaking"),
+        ("https://i.imgur.com/0A9dNx3.jpeg", "DIU Innovation Award 2018 (Arannya Browser)"),
+        ("https://i.imgur.com/r2Gy9W0.jpeg", "DIU Campus Leadership & Community"),
+        ("https://i.imgur.com/pUm7xLF.jpeg", "National Hackathon Prize Giving Ceremony"),
+        ("https://i.imgur.com/lz4VJzH.jpeg", "Developer Community Recognition"),
+        ("https://i.imgur.com/y8DcH5e.jpeg", "Daffodil ICT Carnival 2018"),
     ]
 
-    # sorted_data_leadership = sort_items(data_leadership, "")
-    
-    # Display sorted items with custom styling
-    for item in data_leadership:
-        st.markdown(f'<div style="background-color: #DB9F92; padding: 10px; margin: 5px;">{item}</div>', unsafe_allow_html=True)
+    for i in range(0, len(gallery), 3):
+        cols = st.columns(3, gap="medium")
+        for col, (img_url, caption) in zip(cols, gallery[i : i + 3]):
+            with col:
+                st.image(img_url, caption=caption, use_container_width=True)
 
-    st.title("Volunteer Experience")
-
-    data_volunteer = [
-        'Volunteer,\n ICCIT 2014\n',
-        'Volunteer, \n BRAC (Urban Innovation Challenge 2016)',
-        'Volunteer, \n Google Developer Group Sonargaon\n (2016-2019)',
-        'Volunteer, \n Wi-STEM Bangladesh\n (2016-2017)',
-        'Volunteer, \n WEDU Global\n (2017-2020)',
-    ]
-
-    # sorted_data_volunteer = sort_items(data_volunteer, "")
-    
-    # Display sorted items with custom styling
-    for item in data_volunteer:
-        st.markdown(f'<div style="background-color:#DB9F92; padding: 10px; margin: 5px;">{item}</div>', unsafe_allow_html=True)
+    st.markdown("---")
+    st.markdown("**Other Interests:** Dramatic Arts, Public Speaking, Bibliography, Painting, Wanderlust")
 
 
-    def image_gallery():
-        st.title("Activities")
-
-        # Image URLs
-        image_urls = [
-            "https://i.imgur.com/hbcMHOt.jpeg",
-            "https://i.imgur.com/SupTGWZ.jpeg",
-            "https://i.imgur.com/Mh5vrhi.jpeg",
-            "https://i.imgur.com/cS2UoJf.jpeg",
-            "https://i.imgur.com/pZJoHpN.jpeg",
-            "https://i.imgur.com/IDPZTKe.jpeg",
-            "https://i.imgur.com/PtNfpDU.jpeg",
-            "https://i.imgur.com/0A9dNx3.jpeg",
-            "https://i.imgur.com/r2Gy9W0.jpeg",
-            "https://i.imgur.com/pUm7xLF.jpeg",
-            "https://i.imgur.com/lz4VJzH.jpeg",
-            "https://i.imgur.com/y8DcH5e.jpeg",
-        ]
-
-        # List of captions for each image
-        captions = [
-            "#KolpoKoushol #ai_music #nlp #recurrent_neural_network",
-            "#huawei #hard_work #dedication #team_recognition",
-            "#women_techmakers #google #public_speaking",
-            "#national_hackathon_2016 #runner_up",
-            "#solar_car #daffodil_international_university #solar_vehicle_competition",
-            "#microsoft #ai #dl #cv #cnn #ml #guest_speaker #technical_trainning",
-            "#microsoft #ai #ml #guest_speaker #public_speaking",
-            "#diu_innovation_reward_2018 #nlp #speech_recognition #corpus",
-            "#vice_president #cultural_club_diu #DIU Girls Computer Programming Club",
-            "#national_hackathon_2016 #runner_up #prize_giving_ceremony",
-            "#google #mcite_certified_developer",
-            "#diu_innovation_reward_2018 #nlp #speech_recognition #corpus",
-        ]
-
-        # Calculate the number of rows and columns
-        num_rows = 4
-        num_columns = 3
-
-        # Specify the width of each image
-        image_width = 210
-
-        # Specify the border style
-        border_style = "2px solid #ddd"  # You can customize the border style
-
-        # Iterate through the image URLs and display them in the grid
-        for i in range(num_rows):
-            # Create a row with separate columns for each image and caption
-            row = st.columns(num_columns)
-            for j in range(num_columns):
-                index = i * num_columns + j
-                if index < len(image_urls):
-                    # Display image with Markdown caption
-                    with row[j]:
-                        st.image(image_urls[index], caption=f"**{captions[index]}**", width=image_width, output_format="auto")
-
-    image_gallery()
-
-# Call the social_act_page function to display the content
-social_act_page()
+if __name__ == "__main__":
+    social_act_page()
