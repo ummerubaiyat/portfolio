@@ -1,128 +1,70 @@
 import streamlit as st
-import numpy as np
-import matplotlib.pyplot as plt
 
 
-def plot_research_methodology_matrix():
-    """Zero-hover academic matrix mapping each research study to its core methodologies."""
-    plt.rcParams["font.family"] = "serif"
-    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
+def render_research_evolution():
+    """Simple, clear 3-stage visual flow replacing the overwhelming dot matrix."""
+    st.subheader("Research Evolution")
+    c1, c2, c3 = st.columns(3, gap="medium")
 
-    studies = [
-        "Evidential Feature Gating for\n3D Occupancy Prediction (2026)",
-        "Multi-Resolution BLE Indoor\nLocalization in Care Facilities (2026)",
-        "Unsupervised ML & MPI Poverty\nClassification (M.Sc. Thesis, 2022)",
-        "CV Street-Width Measurement\nfor Urban Aesthetics (2018 / 2022)",
-    ]
-
-    methods = [
-        "Deep Learning &\n3D Vision",
-        "Uncertainty &\nStatistical Modeling",
-        "Ensembles &\nClassical ML",
-        "Image / Signal\nProcessing",
-        "OOD & Shift\nRobustness",
-    ]
-
-    venues = [
-        "IEEE EAEEIE &\nWiML @ ICML",
-        "JPCS (Accepted) &\nISAS Champion",
-        "M.Sc. Thesis\n(Jahangirnagar Univ.)",
-        "Taylor & Francis\nBook Chapter",
-    ]
-
-    # 2 = Primary Methodology, 1 = Supporting Component, 0 = Not Primary Scope
-    matrix = np.array([
-        [2, 2, 0, 1, 2],  # 3D Occupancy EFG
-        [0, 1, 2, 2, 2],  # BLE Indoor Localization
-        [0, 2, 2, 0, 1],  # MPI Unsupervised ML
-        [0, 1, 1, 2, 0],  # Street-Width CV
-    ])
-
-    fig, ax = plt.subplots(figsize=(11.2, 4.1), dpi=200)
-    fig.patch.set_facecolor("#FFFFFF")
-    ax.set_facecolor("#FFFFFF")
-
-    n_rows, n_cols = matrix.shape
-
-    # Alternating subtle row shading for clean horizontal reading
-    for r in range(n_rows):
-        if r % 2 == 0:
-            ax.axhspan(r - 0.45, r + 0.45, color="#F8FAFC", zorder=0)
-
-    for r in range(n_rows):
-        for c in range(n_cols):
-            val = matrix[r, c]
-            if val == 2:
-                ax.scatter(c, r, s=260, color="#4F6D44", edgecolors="#1E293B", linewidth=1.0, zorder=3)
-            elif val == 1:
-                ax.scatter(c, r, s=130, color="#93C5C5", edgecolors="#2A7B7B", linewidth=1.0, zorder=3)
-            else:
-                ax.scatter(c, r, s=22, color="#CBD5E1", zorder=2)
-
-        # Direct venue badge column on the right
-        ax.text(
-            n_cols - 0.15,
-            r,
-            venues[r],
-            va="center",
-            ha="left",
-            fontsize=8.3,
-            color="#334155",
-            style="italic",
+    with c1:
+        st.markdown(
+            """
+            <div class="academic-card" style="border-left-color: #7B8FA1; height: 100%;">
+                <div style="font-size: 0.78rem; color: #7B8FA1; font-weight: bold; text-transform: uppercase;">
+                    01 &middot; 2017–2018 (B.Sc.)
+                </div>
+                <div style="font-family: Georgia, serif; font-size: 1.04rem; font-weight: bold; margin: 0.25rem 0 0.45rem 0;">
+                    2D Computer Vision Foundations
+                </div>
+                <div style="font-size: 0.92rem;">
+                    Geometric road-width estimation from street imagery using OpenCV edge detection,
+                    morphological operations, and reference calibration.<br><br>
+                    <em>Output:</em> Taylor &amp; Francis Book Chapter (2022)
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
-    ax.set_xticks(range(n_cols))
-    ax.set_xticklabels(methods, fontsize=8.8, fontweight="bold", color="#1E293B")
-    ax.xaxis.tick_top()
+    with c2:
+        st.markdown(
+            """
+            <div class="academic-card-teal" style="height: 100%;">
+                <div style="font-size: 0.78rem; color: #358F8F; font-weight: bold; text-transform: uppercase;">
+                    02 &middot; 2022 (M.Sc.)
+                </div>
+                <div style="font-family: Georgia, serif; font-size: 1.04rem; font-weight: bold; margin: 0.25rem 0 0.45rem 0;">
+                    Applied Statistics &amp; Unsupervised ML
+                </div>
+                <div style="font-size: 0.92rem;">
+                    Collinearity diagnostics (VIF, PCA), regularized regression, Weighted Least Squares,
+                    and multi-method clustering (K-Means, DBSCAN, GMM).<br><br>
+                    <em>Output:</em> M.Sc. Thesis, Jahangirnagar University
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    ax.set_yticks(range(n_rows))
-    ax.set_yticklabels(studies, fontsize=8.8, color="#1E293B")
-    ax.invert_yaxis()
-
-    ax.set_xlim(-0.55, n_cols + 1.25)
-    ax.set_ylim(n_rows - 0.5, -0.55)
-    ax.tick_params(axis="both", length=0, pad=8)
-
-    # Column header for right-side venue labels
-    ax.text(
-        n_cols - 0.15,
-        -0.68,
-        "Venue / Output",
-        va="bottom",
-        ha="left",
-        fontsize=8.8,
-        fontweight="bold",
-        color="#4F6D44",
-    )
-
-    for spine in ax.spines.values():
-        spine.set_visible(False)
-
-    # Clear inline legend at bottom
-    handles = [
-        plt.Line2D([0], [0], marker="o", color="w", label="Primary Methodology", markerfacecolor="#4F6D44", markeredgecolor="#1E293B", markersize=10),
-        plt.Line2D([0], [0], marker="o", color="w", label="Supporting Component", markerfacecolor="#93C5C5", markeredgecolor="#2A7B7B", markersize=7.5),
-    ]
-    ax.legend(
-        handles=handles,
-        loc="upper left",
-        bbox_to_anchor=(0.0, -0.02),
-        ncol=2,
-        frameon=False,
-        fontsize=8.5,
-    )
-
-    ax.set_title(
-        "Research Portfolio: Study-by-Methodology Matrix",
-        loc="left",
-        fontsize=11.5,
-        fontweight="bold",
-        color="#1E293B",
-        pad=32,
-    )
-
-    plt.tight_layout()
-    return fig
+    with c3:
+        st.markdown(
+            """
+            <div class="academic-card" style="height: 100%;">
+                <div style="font-size: 0.78rem; color: #5E8450; font-weight: bold; text-transform: uppercase;">
+                    03 &middot; 2025–Present (Ph.D.)
+                </div>
+                <div style="font-family: Georgia, serif; font-size: 1.04rem; font-weight: bold; margin: 0.25rem 0 0.45rem 0;">
+                    Resilient 3D Perception &amp; Uncertainty
+                </div>
+                <div style="font-size: 0.92rem;">
+                    Evidential Feature Gating for robust 3D semantic occupancy under degraded visual inputs,
+                    and multi-resolution sensor localization under temporal shift.<br><br>
+                    <em>Outputs:</em> IEEE EAEEIE, WiML @ ICML &amp; JPCS (2026)
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 def projects_pub_page():
@@ -132,10 +74,7 @@ def projects_pub_page():
         unsafe_allow_html=True,
     )
 
-    # Zero-hover academic methodology matrix
-    fig_mat = plot_research_methodology_matrix()
-    st.pyplot(fig_mat, use_container_width=True)
-    plt.close(fig_mat)
+    render_research_evolution()
 
     st.markdown("---")
     st.subheader("Publications")
@@ -185,11 +124,11 @@ def projects_pub_page():
         st.markdown(
             f"""
             <div class="academic-card">
-                <div style="font-size: 0.84rem; color: #4F6D44; font-weight: bold; margin-bottom: 0.2rem;">
+                <div style="font-size: 0.84rem; color: var(--accent-olive); font-weight: bold; margin-bottom: 0.2rem;">
                     [{idx}] {pub['year']} &middot; {pub['venue']}
                 </div>
                 <div>{pub['citation']}</div>
-                <div style="font-size: 0.88rem; color: #64748B; margin-top: 0.3rem;">{pub['note']}{link_html}</div>
+                <div style="font-size: 0.88rem; color: var(--slate-muted); margin-top: 0.3rem;">{pub['note']}{link_html}</div>
             </div>
             """,
             unsafe_allow_html=True,
