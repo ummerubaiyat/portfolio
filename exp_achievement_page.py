@@ -1,150 +1,90 @@
 from datetime import datetime
 import streamlit as st
-import pandas as pd
-import plotly.express as px
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
 
-def exp_achievement_page():
-    st.title("Experience & Honors")
-    st.markdown(
-        "<p class='section-subtitle'>Chronological view of professional roles, doctoral research tenure, and peer-recognized honors.</p>",
-        unsafe_allow_html=True,
-    )
+def plot_experience_gantt(roles):
+    """True-scale horizontal Gantt chart with direct duration labels (zero hover required)."""
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
 
-    # --- Section 1: Experience Gantt Timeline (True Duration Encoding) ---
-    st.subheader("Experience Timeline")
+    track_colors = {
+        "Academic Research": "#4F6D44",
+        "Data & Analytics": "#2A7B7B",
+        "AI & Software": "#475569",
+        "Training": "#C28538",
+    }
 
-    roles = [
-        {
-            "Role": "Ph.D. Student (Intelligent Systems & Control)",
-            "Organization": "Gunma University, Japan",
-            "Track": "Academic Research",
-            "Start": "2025-10-01",
-            "End": "2026-12-07",
-            "DisplayDate": "Oct 2025 – Present",
-            "Summary": (
-                "Conducting doctoral research on vision-centric 3D semantic occupancy prediction, "
-                "evidential uncertainty quantification, and resilient machine learning under the MEXT Scholarship."
-            ),
-        },
-        {
-            "Role": "CEM Engineer",
-            "Organization": "ZTE Corporation Bangladesh Ltd.",
-            "Track": "Industry",
-            "Start": "2025-02-01",
-            "End": "2025-05-31",
-            "DisplayDate": "Feb 2025 – May 2025",
-            "Summary": (
-                "Prepared service quality reports and reviewed KQI and QoE metrics to support ongoing "
-                "performance improvements. Wrote Python scripts to assist with routine data processing "
-                "and reporting, and helped present Big Data and SOC analysis summaries to clients."
-            ),
-        },
-        {
-            "Role": "System Engineer (Data Analyst)",
-            "Organization": "Huawei Technologies (Bangladesh) Ltd.",
-            "Track": "Industry",
-            "Start": "2023-12-01",
-            "End": "2024-12-31",
-            "DisplayDate": "Dec 2023 – Dec 2024",
-            "Summary": (
-                "Connected to Hadoop environments using the fiber-beeline client to run HQL and Carbon Query "
-                "XDR queries on large datasets. Assisted with data retrieval, statistical summaries, data "
-                "transformations, and ETL workflows while following data security practices, and prepared "
-                "Tableau views to share findings with stakeholders."
-            ),
-        },
-        {
-            "Role": "Software Developer",
-            "Organization": "Radisson Digital Technologies Limited",
-            "Track": "Industry",
-            "Start": "2022-08-01",
-            "End": "2023-02-28",
-            "DisplayDate": "Aug 2022 – Feb 2023",
-            "Summary": (
-                "Assisted in maintaining and improving Android applications in Java by organizing dependencies "
-                "and addressing performance issues. Built an image recognition prototype for an agricultural task "
-                "using TensorFlow, OpenCV, and Keras, and analyzed pre- and post-training survey records for "
-                "300 employees using Pandas, Matplotlib, and Seaborn."
-            ),
-        },
-        {
-            "Role": "AI Engineer",
-            "Organization": "Monos Works International",
-            "Track": "Industry",
-            "Start": "2019-01-01",
-            "End": "2020-06-30",
-            "DisplayDate": "Jan 2019 – Jun 2020",
-            "Summary": (
-                "Worked on facial recognition and pose estimation models using OpenCV, exploring feature "
-                "extraction and data augmentation steps. Conducted routine experiments and Python-based checks "
-                "to study model behavior across samples."
-            ),
-        },
-        {
-            "Role": "Trainer (App Development)",
-            "Organization": "Multimedia Content & Communications",
-            "Track": "Industry & Teaching",
-            "Start": "2018-05-01",
-            "End": "2018-11-30",
-            "DisplayDate": "May 2018 – Nov 2018",
-            "Summary": (
-                "Assisted with Android app development sessions in Java under a government-supported training "
-                "program. Helped prepare introductory materials on app structure, UI/UX basics, and deployment, "
-                "and introduced Firebase and TensorFlow Lite examples while supporting trainees with practical exercises."
-            ),
-        },
-    ]
+    fig, ax = plt.subplots(figsize=(11.2, 4.3), dpi=200)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
 
-    df_roles = pd.DataFrame(roles)
-    df_roles["Label"] = df_roles["Role"] + " | " + df_roles["Organization"]
+    y_pos = list(range(len(roles)))
 
-    fig_gantt = px.timeline(
-        df_roles,
-        x_start="Start",
-        x_end="End",
-        y="Label",
-        color="Track",
-        custom_data=["Organization", "DisplayDate"],
-        color_discrete_map={
-            "Academic Research": "#4F6D44",
-            "Industry": "#2A7B7B",
-            "Industry & Teaching": "#C28538",
-        },
-    )
-    fig_gantt.update_yaxes(autorange="reversed", title="")
-    fig_gantt.update_xaxes(title="Timeline", gridcolor="rgba(148,163,184,0.2)")
-    fig_gantt.update_traces(
-        hovertemplate="<b>%{y}</b><br>Duration: %{customdata[1]}<extra></extra>"
-    )
-    fig_gantt.update_layout(
-        height=370,
-        margin=dict(t=20, l=10, r=20, b=40),
-        legend_title_text="Track",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Georgia, serif", size=11),
-    )
-    st.plotly_chart(fig_gantt, use_container_width=True)
+    for y, role in zip(y_pos, roles):
+        start_dt = datetime.strptime(role["Start"], "%Y-%m-%d")
+        end_dt = datetime.strptime(role["End"], "%Y-%m-%d")
+        width_days = max((end_dt - start_dt).days, 90)
+        col = track_colors[role["Track"]]
 
-    st.subheader("Selected Industry Experience")
-    for role in roles[1:]:
-        st.markdown(
-            f"""
-            <div class="academic-card">
-                <strong>{role['Role']}</strong>, {role['Organization']}
-                <span style="float: right; color: #64748B; font-size: 0.9rem;">{role['DisplayDate']}</span><br>
-                <div style="margin-top: 0.4rem;">{role['Summary']}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        ax.barh(
+            y,
+            width_days,
+            left=mdates.date2num(start_dt),
+            height=0.50,
+            color=col,
+            edgecolor="#1E293B",
+            linewidth=0.75,
+            alpha=0.92,
+            zorder=3,
+        )
+        ax.text(
+            mdates.date2num(end_dt) + 45,
+            y,
+            role["ShortDuration"],
+            va="center",
+            ha="left",
+            fontsize=8.3,
+            color="#334155",
         )
 
-    # --- Section 2: Honors & Awards (Exact Chronological Dot-Timeline) ---
-    st.markdown("---")
-    st.subheader("Honors & Awards Timeline")
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(
+        [f"{r['Role']}\n({r['ShortOrg']})" for r in roles],
+        fontsize=8.6,
+        color="#1E293B",
+    )
+    ax.invert_yaxis()
+
+    ax.set_xlim(mdates.date2num(datetime(2017, 11, 1)), mdates.date2num(datetime(2028, 7, 1)))
+    ax.xaxis.set_major_locator(mdates.YearLocator(1))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.tick_params(axis="x", labelsize=8.6, colors="#475569")
+    ax.tick_params(axis="y", length=0, pad=8)
+    ax.grid(axis="x", linestyle="--", alpha=0.3, color="#94A3B8")
+
+    for spine in ["top", "right"]:
+        ax.spines[spine].set_visible(False)
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor=col, edgecolor="#1E293B", linewidth=0.7, label=lbl)
+        for lbl, col in track_colors.items()
+    ]
+    ax.legend(handles=handles, loc="lower left", ncol=4, frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.0)
+
+    ax.set_title("Academic & Industry Experience Duration (2018 – Present)", loc="left", fontsize=11.2, fontweight="bold", color="#1E293B", pad=10)
+
+    plt.tight_layout()
+    return fig
+
+
+def plot_honors_timeline():
+    """Publication-grade chronological dot-timeline for honors and awards."""
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
 
     honors = [
         ("Champion (¥100k Prize) | ISAS 2026 Challenge", "2026-10-01", "Oct 2026", "Research"),
@@ -159,7 +99,6 @@ def exp_achievement_page():
         ("Future Award | Electric Solar Vehicle Championship (ESVC)", "2014-06-01", "Jun 2014", "Competition"),
     ]
 
-    # Sort chronologically oldest -> newest (newest at top of y-axis)
     honors_sorted = sorted(honors, key=lambda x: datetime.strptime(x[1], "%Y-%m-%d"))
     dates = [datetime.strptime(h[1], "%Y-%m-%d") for h in honors_sorted]
     labels = [h[0] for h in honors_sorted]
@@ -174,17 +113,17 @@ def exp_achievement_page():
         "Fellowship": "#7C6F64",
     }
 
-    fig, ax = plt.subplots(figsize=(10.5, 5.4), dpi=140)
-    fig.patch.set_facecolor("white")
-    ax.set_facecolor("white")
+    fig, ax = plt.subplots(figsize=(11.2, 5.2), dpi=200)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
 
     y_pos = list(range(len(honors_sorted)))
     min_date = datetime(2013, 10, 1)
 
     for y, d, d_str, cat in zip(y_pos, dates, date_strs, categories):
-        color = cat_colors[cat]
-        ax.hlines(y, min_date, d, color="#CBD5E1", linewidth=1.4, linestyle="-", zorder=1)
-        ax.scatter(d, y, color=color, s=95, edgecolors="#1E293B", linewidth=0.9, zorder=3)
+        col = cat_colors[cat]
+        ax.hlines(y, min_date, d, color="#CBD5E1", linewidth=1.4, zorder=1)
+        ax.scatter(d, y, color=col, s=110, edgecolors="#1E293B", linewidth=0.9, zorder=3)
         ax.annotate(
             f" {d_str}",
             xy=(d, y),
@@ -192,44 +131,158 @@ def exp_achievement_page():
             textcoords="offset points",
             va="center",
             ha="left",
-            fontsize=8.8,
+            fontsize=8.6,
             color="#334155",
-            fontfamily="serif",
         )
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=9.2, fontfamily="serif", color="#1E293B")
-    ax.set_xlim(min_date, datetime(2028, 3, 1))
+    ax.set_yticklabels(labels, fontsize=8.8, color="#1E293B")
+    ax.set_xlim(min_date, datetime(2028, 6, 1))
     ax.xaxis.set_major_locator(mdates.YearLocator(2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.tick_params(axis="x", colors="#475569", labelsize=9)
+    ax.tick_params(axis="x", colors="#475569", labelsize=8.8)
     ax.tick_params(axis="y", length=0, pad=8)
 
-    ax.grid(axis="x", linestyle="--", alpha=0.35, color="#94A3B8")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", linestyle="--", alpha=0.32, color="#94A3B8")
+    for spine in ["top", "right"]:
+        ax.spines[spine].set_visible(False)
     ax.spines["left"].set_color("#CBD5E1")
     ax.spines["bottom"].set_color("#CBD5E1")
-    ax.set_xlabel("Year", fontsize=9.5, fontfamily="serif", color="#334155", labelpad=8)
+    ax.set_xlabel("Year", fontsize=9.0, color="#334155", labelpad=6)
 
-    # Compact legend for category colors
     handles = [
         plt.Line2D([0], [0], marker="o", color="w", label=cat, markerfacecolor=col, markersize=7.5, markeredgecolor="#1E293B")
         for cat, col in cat_colors.items()
     ]
-    ax.legend(
-        handles=handles,
-        loc="lower right",
-        frameon=True,
-        facecolor="white",
-        edgecolor="#E2E8F0",
-        fontsize=8.2,
-        ncol=2,
-    )
+    ax.legend(handles=handles, loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.2, ncol=2)
+    ax.set_title("Honors & Awards Chronology (2014 – 2026)", loc="left", fontsize=11.2, fontweight="bold", color="#1E293B", pad=10)
 
     plt.tight_layout()
-    st.pyplot(fig)
-    plt.close(fig)
+    return fig
+
+
+def exp_achievement_page():
+    st.title("Experience & Honors")
+    st.markdown(
+        "<p class='section-subtitle'>Professional roles, doctoral research tenure, and peer-recognized awards.</p>",
+        unsafe_allow_html=True,
+    )
+
+    roles = [
+        {
+            "Role": "Ph.D. Student (Intelligent Systems & Control)",
+            "Organization": "Gunma University, Japan",
+            "ShortOrg": "Gunma University",
+            "Track": "Academic Research",
+            "Start": "2025-10-01",
+            "End": "2026-12-07",
+            "DisplayDate": "Oct 2025 – Present",
+            "ShortDuration": "Oct 2025 – Present (Ongoing)",
+            "Summary": (
+                "Conducting doctoral research on vision-centric 3D semantic occupancy prediction, "
+                "evidential uncertainty quantification, and resilient machine learning under the MEXT Scholarship."
+            ),
+        },
+        {
+            "Role": "CEM Engineer",
+            "Organization": "ZTE Corporation Bangladesh Ltd.",
+            "ShortOrg": "ZTE Bangladesh",
+            "Track": "Data & Analytics",
+            "Start": "2025-02-01",
+            "End": "2025-05-31",
+            "DisplayDate": "Feb 2025 – May 2025",
+            "ShortDuration": "Feb – May 2025 (4 mos)",
+            "Summary": (
+                "Prepared service quality reports and reviewed KQI and QoE metrics to support ongoing "
+                "performance improvements. Wrote Python scripts to assist with routine data processing "
+                "and reporting, and helped present Big Data and SOC analysis summaries to clients."
+            ),
+        },
+        {
+            "Role": "System Engineer (Data Analyst)",
+            "Organization": "Huawei Technologies (Bangladesh) Ltd.",
+            "ShortOrg": "Huawei Bangladesh",
+            "Track": "Data & Analytics",
+            "Start": "2023-12-01",
+            "End": "2024-12-31",
+            "DisplayDate": "Dec 2023 – Dec 2024",
+            "ShortDuration": "Dec 2023 – Dec 2024 (13 mos)",
+            "Summary": (
+                "Connected to Hadoop environments using the fiber-beeline client to run HQL and Carbon Query "
+                "XDR queries on large datasets. Assisted with data retrieval, statistical summaries, data "
+                "transformations, and ETL workflows while following data security practices, and prepared "
+                "Tableau views to share findings with stakeholders."
+            ),
+        },
+        {
+            "Role": "Software Developer",
+            "Organization": "Radisson Digital Technologies Limited",
+            "ShortOrg": "Radisson Digital",
+            "Track": "AI & Software",
+            "Start": "2022-08-01",
+            "End": "2023-02-28",
+            "DisplayDate": "Aug 2022 – Feb 2023",
+            "ShortDuration": "Aug 2022 – Feb 2023 (7 mos)",
+            "Summary": (
+                "Assisted in maintaining and improving Android applications in Java by organizing dependencies "
+                "and addressing performance issues. Built an image recognition prototype for an agricultural task "
+                "using TensorFlow, OpenCV, and Keras, and analyzed pre- and post-training survey records for "
+                "300 employees using Pandas, Matplotlib, and Seaborn."
+            ),
+        },
+        {
+            "Role": "AI Engineer",
+            "Organization": "Monos Works International",
+            "ShortOrg": "Monos Works",
+            "Track": "AI & Software",
+            "Start": "2019-01-01",
+            "End": "2020-06-30",
+            "DisplayDate": "Jan 2019 – Jun 2020",
+            "ShortDuration": "Jan 2019 – Jun 2020 (18 mos)",
+            "Summary": (
+                "Worked on facial recognition and pose estimation models using OpenCV, exploring feature "
+                "extraction and data augmentation steps. Conducted routine experiments and Python-based checks "
+                "to study model behavior across samples."
+            ),
+        },
+        {
+            "Role": "Trainer (App Development)",
+            "Organization": "Multimedia Content & Communications",
+            "ShortOrg": "MCC",
+            "Track": "Training",
+            "Start": "2018-05-01",
+            "End": "2018-11-30",
+            "DisplayDate": "May 2018 – Nov 2018",
+            "ShortDuration": "May – Nov 2018 (7 mos)",
+            "Summary": (
+                "Assisted with Android app development sessions in Java under a government-supported training "
+                "program. Helped prepare introductory materials on app structure, UI/UX basics, and deployment, "
+                "and introduced Firebase and TensorFlow Lite examples while supporting trainees with practical exercises."
+            ),
+        },
+    ]
+
+    fig_gantt = plot_experience_gantt(roles)
+    st.pyplot(fig_gantt, use_container_width=True)
+    plt.close(fig_gantt)
+
+    st.subheader("Selected Industry Experience")
+    for role in roles[1:]:
+        st.markdown(
+            f"""
+            <div class="academic-card">
+                <strong>{role['Role']}</strong>, {role['Organization']}
+                <span style="float: right; color: #64748B; font-size: 0.88rem;">{role['DisplayDate']}</span><br>
+                <div style="margin-top: 0.35rem;">{role['Summary']}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("---")
+    fig_honors = plot_honors_timeline()
+    st.pyplot(fig_honors, use_container_width=True)
+    plt.close(fig_honors)
 
 
 if __name__ == "__main__":
