@@ -2,8 +2,8 @@ import streamlit as st
 
 
 def render_research_evolution():
-    """Simple, clear 3-stage visual flow replacing the overwhelming dot matrix."""
-    st.subheader("Research Evolution")
+    """Simple, clear 3-stage visual flow of academic research progression."""
+    st.subheader("Research Progression")
     c1, c2, c3 = st.columns(3, gap="medium")
 
     with c1:
@@ -11,15 +11,14 @@ def render_research_evolution():
             """
             <div class="academic-card" style="border-left-color: #7B8FA1; height: 100%;">
                 <div style="font-size: 0.78rem; color: #7B8FA1; font-weight: bold; text-transform: uppercase;">
-                    01 &middot; 2017–2018 (B.Sc.)
+                    2017 – 2018 (B.Sc.)
                 </div>
                 <div style="font-family: Georgia, serif; font-size: 1.04rem; font-weight: bold; margin: 0.25rem 0 0.45rem 0;">
                     2D Computer Vision Foundations
                 </div>
                 <div style="font-size: 0.92rem;">
                     Geometric road-width estimation from street imagery using OpenCV edge detection,
-                    morphological operations, and reference calibration.<br><br>
-                    <em>Output:</em> Taylor &amp; Francis Book Chapter (2022)
+                    morphological operations, and reference calibration.
                 </div>
             </div>
             """,
@@ -31,15 +30,14 @@ def render_research_evolution():
             """
             <div class="academic-card-teal" style="height: 100%;">
                 <div style="font-size: 0.78rem; color: #358F8F; font-weight: bold; text-transform: uppercase;">
-                    02 &middot; 2022 (M.Sc.)
+                    2022 (M.Sc.)
                 </div>
                 <div style="font-family: Georgia, serif; font-size: 1.04rem; font-weight: bold; margin: 0.25rem 0 0.45rem 0;">
                     Applied Statistics &amp; Unsupervised ML
                 </div>
                 <div style="font-size: 0.92rem;">
                     Collinearity diagnostics (VIF, PCA), regularized regression, Weighted Least Squares,
-                    and multi-method clustering (K-Means, DBSCAN, GMM).<br><br>
-                    <em>Output:</em> M.Sc. Thesis, Jahangirnagar University
+                    and multi-method clustering (K-Means, DBSCAN, GMM).
                 </div>
             </div>
             """,
@@ -51,15 +49,14 @@ def render_research_evolution():
             """
             <div class="academic-card" style="height: 100%;">
                 <div style="font-size: 0.78rem; color: #5E8450; font-weight: bold; text-transform: uppercase;">
-                    03 &middot; 2025–Present (Ph.D.)
+                    2025 – Present (Ph.D.)
                 </div>
                 <div style="font-family: Georgia, serif; font-size: 1.04rem; font-weight: bold; margin: 0.25rem 0 0.45rem 0;">
                     Resilient 3D Perception &amp; Uncertainty
                 </div>
                 <div style="font-size: 0.92rem;">
                     Evidential Feature Gating for robust 3D semantic occupancy under degraded visual inputs,
-                    and multi-resolution sensor localization under temporal shift.<br><br>
-                    <em>Outputs:</em> IEEE EAEEIE, WiML @ ICML &amp; JPCS (2026)
+                    and multi-resolution sensor localization under temporal shift.
                 </div>
             </div>
             """,
@@ -70,7 +67,7 @@ def render_research_evolution():
 def projects_pub_page():
     st.title("Research & Publications")
     st.markdown(
-        "<p class='section-subtitle'>Peer-reviewed publications, doctoral and graduate research, and selected engineering prototypes.</p>",
+        "<p class='section-subtitle'>Publications, research studies, and selected technical prototypes.</p>",
         unsafe_allow_html=True,
     )
 
@@ -81,61 +78,49 @@ def projects_pub_page():
 
     publications = [
         {
-            "year": "2026",
-            "venue": "Journal of Physics: Conference Series (Accepted)",
             "citation": (
                 "Chowdhury, U. R., Roy, M., Kamal, M. A. S., &amp; Yamada, K. (2026). "
                 "<em>Multi-Resolution BLE Indoor Localization for Nursing Care under Signal Loss, "
                 "Class Imbalance, and Temporal Shift</em>. In <em>Journal of Physics: Conference Series</em> (Accepted)."
             ),
-            "note": "ISAS 2026 Challenge study (Champion).",
             "link": None,
         },
         {
-            "year": "2026",
-            "venue": "IEEE EAEEIE 2026 & WiML Symposium @ ICML 2026 (Accepted)",
             "citation": (
                 "Chowdhury, U. R., Roy, M., Bakibillah, A. S. M., Kamal, M. A. S., &amp; Yamada, K. (2026). "
                 "<em>Spatio-Temporal Paradox of 2D Priors: Evidential Feature Gating for Robust 3D Occupancy Prediction</em>. "
                 "In <em>IEEE EAEEIE 2026 &amp; WiML Symposium @ ICML 2026</em> (Accepted)."
             ),
-            "note": "Vision-centric 3D semantic occupancy prediction under weather and motion degradation.",
             "link": None,
         },
         {
-            "year": "2022",
-            "venue": "Taylor & Francis (Book Chapter)",
             "citation": (
                 "Chowdhury, U. R., Roy, M., Hasanuzzaman, M., Mahmud, S., &amp; Ferdous, M. F. (2022). "
                 "<em>Computer Vision-based Street-width Measurement for Urban Aesthetics Identification</em>. "
                 "In <em>Vehicular Ad Hoc Networks</em>. Taylor &amp; Francis."
             ),
-            "note": "Peer-reviewed book chapter based on B.Sc. research.",
             "link": "https://www.taylorfrancis.com/chapters/edit/10.1201/9781003156789-5/computer-vision-based-street-width-measurement-urban-aesthetics-identification-umme-rubaiyat-chowdhury-manoj-roy-md-hasanuzzaman-shakik-mahmud-mohammad-farhan-ferdous",
         },
     ]
 
-    for idx, pub in enumerate(publications, start=1):
+    for pub in publications:
         link_html = (
-            f" &middot; <a href='{pub['link']}' target='_blank'>Publisher Link &rarr;</a>"
+            f"<div style='margin-top: 0.35rem; font-size: 0.9rem;'><a href='{pub['link']}' target='_blank'>Reference Link &rarr;</a></div>"
             if pub["link"]
             else ""
         )
         st.markdown(
             f"""
             <div class="academic-card">
-                <div style="font-size: 0.84rem; color: var(--accent-olive); font-weight: bold; margin-bottom: 0.2rem;">
-                    [{idx}] {pub['year']} &middot; {pub['venue']}
-                </div>
                 <div>{pub['citation']}</div>
-                <div style="font-size: 0.88rem; color: var(--slate-muted); margin-top: 0.3rem;">{pub['note']}{link_html}</div>
+                {link_html}
             </div>
             """,
             unsafe_allow_html=True,
         )
 
     st.markdown("---")
-    tab_res, tab_proj = st.tabs(["Research Experience", "Selected Projects & Demos"])
+    tab_res, tab_proj = st.tabs(["Research", "Selected Projects"])
 
     with tab_res:
         r1, r2 = st.columns(2, gap="medium")
@@ -144,7 +129,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card-teal">
                     <strong>Multi-Resolution BLE Indoor Localization for Nursing Care under Signal Loss, Class Imbalance, and Temporal Shift</strong><br>
-                    <em>Accepted at Journal of Physics: Conference Series (ISAS 2026 Challenge) | 2026</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>Journal of Physics: Conference Series (ISAS 2026 Challenge) | 2026</em></span><br><br>
                     Explored a multi-resolution framework using Random Forest and XGBoost to study BLE signal loss,
                     class imbalance, and temporal shift in a care facility setting. Tested fold-local signal-pattern
                     augmentation and probability fusion to support minority-class recovery and forward-protocol evaluation.
@@ -157,7 +142,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card-teal">
                     <strong>Identifying Economically Backward Countries in accordance with the Multi-Dimensional Poverty Index using Unsupervised Machine Learning</strong><br>
-                    <em>M.Sc. Thesis, Dept. of Statistics and Data Science, Jahangirnagar University | Jun – Dec 2022</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>M.Sc. Thesis, Dept. of Statistics and Data Science, Jahangirnagar University | Jun – Dec 2022</em></span><br><br>
                     Studied socio-economic and health indicators alongside the Multidimensional Poverty Index (MPI)
                     to examine regional disparities. Used VIF and condition number checks to address collinearity,
                     explored PCA along with Ridge and Lasso regularization, applied Weighted Least Squares (WLS)
@@ -172,7 +157,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card-teal">
                     <strong>Spatio-Temporal Paradox of 2D Priors: Evidential Feature Gating for Robust 3D Occupancy Prediction</strong><br>
-                    <em>Accepted at IEEE EAEEIE 2026 &amp; WiML Symposium @ ICML 2026 | 2026</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>IEEE EAEEIE 2026 &amp; WiML Symposium @ ICML 2026 | 2026</em></span><br><br>
                     Studied structural limitations of 2D convolutional backbones in vision-centric 3D semantic occupancy
                     prediction under challenging conditions such as motion blur and snow. Contributed to an Evidential
                     Feature Gate (EFG) based on Dirichlet subjective logic to help quantify epistemic uncertainty and
@@ -187,7 +172,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card-teal">
                     <strong>Computer Vision-based Street-width Measurement for Urban Aesthetics Identification</strong><br>
-                    <em>B.Sc. Thesis, Dept. of CSE, Daffodil International University | Nov 2017 – Jul 2018</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>B.Sc. Thesis, Dept. of CSE, Daffodil International University | Nov 2017 – Jul 2018</em></span><br><br>
                     Used OpenCV image processing steps, including grayscale conversion, Canny edge detection, and
                     morphological operations, to estimate road widths from 2D images of streets in Dhaka. Mapped pixel
                     distances using a reference object and examined simple threshold-based road categories with Naive Bayes.
@@ -204,7 +189,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card">
                     <strong>JustTune.AI | AI-Driven Music Generation, Spectrogram Analysis, and MIDI Conversion</strong><br>
-                    <em>Oct 2023 | Tools: MusicGen, librosa, aubio, mido, Python</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>Oct 2023 | Tools: MusicGen, librosa, aubio, mido, Python</em></span><br><br>
                     Built a prototype workflow using MusicGen to generate audio from text prompts while adjusting
                     sampling temperature and CFG values. Examined spectrograms via librosa STFT and used aubio and
                     mido to estimate pitch and export MIDI files.
@@ -217,7 +202,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card">
                     <strong>Sonar Bangla | Krishok Bondhu</strong><br>
-                    <em>Apr 2016 | 2nd Runner-Up, National Hackathon | Tools: Java, Retrofit, TensorFlow, OpenCV, SQLite</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>Apr 2016 | 2nd Runner-Up, National Hackathon | Tools: Java, Retrofit, TensorFlow, OpenCV, SQLite</em></span><br><br>
                     Collaborated on an Android prototype aimed at supporting farmers with agricultural information,
                     survey forms, and voice prompts. Worked on a TensorFlow and OpenCV plant-leaf image classifier and
                     helped prepare survey questionnaires.
@@ -232,8 +217,8 @@ def projects_pub_page():
                 """
                 <div class="academic-card">
                     <strong>Arannya Bengali Web Browser</strong><br>
-                    <em>Aug 2017 – Feb 2018 | DIU Innovation Award, Daffodil ICT Carnival</em><br>
-                    <em>Tools: VB.NET, Chromium Browser Engine, Microsoft SAPI, CMUSphinx</em><br><br>
+                    <span style="color: var(--slate-muted);"><em>Aug 2017 – Feb 2018 | DIU Innovation Award, Daffodil ICT Carnival</em><br>
+                    <em>Tools: VB.NET, Chromium Browser Engine, Microsoft SAPI, CMUSphinx</em></span><br><br>
                     Developed a prototype Bengali voice-enabled browser in VB.NET, replacing the initial WebBrowser
                     control with the Chromium engine for modern web rendering. Experimented with Microsoft SAPI and
                     CMUSphinx acoustic modeling to recognize spoken Bengali commands.
@@ -246,7 +231,7 @@ def projects_pub_page():
                 """
                 <div class="academic-card">
                     <strong>Code &amp; Public Repositories</strong><br>
-                    Explore additional prototypes and coursework on GitHub:<br>
+                    Additional prototypes and coursework are available on GitHub:<br>
                     <a href="https://github.com/ummerubaiyat" target="_blank">https://github.com/ummerubaiyat</a>
                 </div>
                 """,
