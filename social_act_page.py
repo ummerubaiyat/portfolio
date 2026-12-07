@@ -1,74 +1,100 @@
 import streamlit as st
 import pandas as pd
-import matplotlib.pyplot as plt
+import plotly.express as px
 
 
-def plot_outreach_footprint():
-    """Two-panel visual of community engagement categories and continuity across Bangladesh & Japan."""
-    plt.rcParams["font.family"] = "serif"
-    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 3.2), dpi=200, gridspec_kw={"width_ratios": [1.15, 1.0]})
-    fig.patch.set_facecolor("#FFFFFF")
-    for ax in (ax1, ax2):
-        ax.set_facecolor("#FFFFFF")
-
-    # Left: Engagement by type
-    cats = [
-        "Community Volunteering",
-        "Japan STEAM & Language Outreach",
-        "Campus Leadership",
-        "Invited Talks",
-        "Technical Mentoring",
+def plot_outreach_continuity():
+    """Theme-native calendar continuity timeline (2008 to 2026) without artificial event counting."""
+    spans = [
+        {
+            "Theme": "Japan STEAM & English Exchange",
+            "Region": "Japan",
+            "Start": "2025-11-01",
+            "End": "2026-12-15",
+            "Label": "  Gunma Elem., Takasaki HS, Yotsuba Gakuen (2025–2026)",
+        },
+        {
+            "Theme": "Invited Academic & Tech Talks",
+            "Region": "Bangladesh",
+            "Start": "2017-04-01",
+            "End": "2025-02-01",
+            "Label": "  WTM (2017), Microsoft AI (2019), DIU (2025)",
+        },
+        {
+            "Theme": "Women in Tech Mentoring & SDG AI Lab",
+            "Region": "Bangladesh",
+            "Start": "2023-01-01",
+            "End": "2023-12-31",
+            "Label": "  Huawei / UNESCO & SDG AI Lab (2023)",
+        },
+        {
+            "Theme": "Campus Ambassadors & Tech Communities",
+            "Region": "Bangladesh",
+            "Start": "2016-01-01",
+            "End": "2020-12-01",
+            "Label": "  GDG, WEDU, Wi-STEM, UNICEF, BRAC (2016–2020)",
+        },
+        {
+            "Theme": "Early Service & IEEE Volunteering",
+            "Region": "Bangladesh",
+            "Start": "2008-01-01",
+            "End": "2015-01-01",
+            "Label": "  Girl Guides, Pothokoli, 17th ICCIT (2008–2014)",
+        },
     ]
-    counts = [10, 3, 3, 3, 1]
-    colors = ["#475569", "#4F6D44", "#2A7B7B", "#C28538", "#64748B"]
 
-    y_pos = list(range(len(cats)))
-    ax1.barh(y_pos, counts, height=0.54, color=colors, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
-    for y, c in zip(y_pos, counts):
-        ax1.text(c + 0.25, y, str(c), va="center", ha="left", fontsize=8.8, fontweight="bold", color="#1E293B")
-
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(cats, fontsize=8.5, color="#1E293B")
-    ax1.invert_yaxis()
-    ax1.set_xlim(0, 12.2)
-    ax1.set_xticks([0, 3, 6, 9, 12])
-    ax1.set_xlabel("Number of Roles / Sessions", fontsize=8.5, color="#475569")
-    ax1.tick_params(axis="y", length=0, pad=8)
-    ax1.tick_params(axis="x", labelsize=8.3, colors="#475569")
-    ax1.grid(axis="x", linestyle="--", alpha=0.25, color="#94A3B8")
-    for spine in ["top", "right"]:
-        ax1.spines[spine].set_visible(False)
-    ax1.spines["left"].set_color("#CBD5E1")
-    ax1.spines["bottom"].set_color("#CBD5E1")
-    ax1.set_title("Contributions by Category", loc="left", fontsize=10.5, fontweight="bold", color="#1E293B", pad=8)
-
-    # Right: Continuity by era & geography
-    eras = ["2008–2015\n(Early Service)", "2016–2019\n(Univ. & Tech)", "2020–2024\n(Mentoring & AI)", "2025–2026\n(Japan & DIU)"]
-    era_counts = [3, 10, 3, 4]
-    era_cols = ["#94A3B8", "#2A7B7B", "#C28538", "#4F6D44"]
-
-    x_pos = list(range(len(eras)))
-    ax2.bar(x_pos, era_counts, width=0.52, color=era_cols, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
-    for x, c in zip(x_pos, era_counts):
-        ax2.text(x, c + 0.3, str(c), ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#1E293B")
-
-    ax2.set_xticks(x_pos)
-    ax2.set_xticklabels(eras, fontsize=8.0, color="#1E293B")
-    ax2.set_ylim(0, 12.2)
-    ax2.set_yticks([0, 4, 8, 12])
-    ax2.set_ylabel("Engagements", fontsize=8.5, color="#475569")
-    ax2.tick_params(axis="x", length=0, pad=6)
-    ax2.tick_params(axis="y", labelsize=8.3, colors="#475569")
-    ax2.grid(axis="y", linestyle="--", alpha=0.25, color="#94A3B8")
-    for spine in ["top", "right"]:
-        ax2.spines[spine].set_visible(False)
-    ax2.spines["left"].set_color("#CBD5E1")
-    ax2.spines["bottom"].set_color("#CBD5E1")
-    ax2.set_title("Community Continuity (2008 – 2026)", loc="left", fontsize=10.5, fontweight="bold", color="#1E293B", pad=8)
-
-    plt.tight_layout()
+    df = pd.DataFrame(spans)
+    fig = px.timeline(
+        df,
+        x_start="Start",
+        x_end="End",
+        y="Theme",
+        color="Region",
+        text="Label",
+        color_discrete_map={
+            "Japan": "#5E8450",
+            "Bangladesh": "#358F8F",
+        },
+    )
+    fig.update_yaxes(autorange="reversed", title="", tickfont=dict(family="Georgia, serif", size=11))
+    fig.update_xaxes(
+        title="",
+        range=["2007-06-01", "2036-06-01"],
+        dtick="M36",
+        tickformat="%Y",
+        showgrid=True,
+        gridcolor="rgba(128, 142, 155, 0.18)",
+        tickfont=dict(family="Georgia, serif", size=11),
+    )
+    fig.update_traces(
+        textposition="outside",
+        cliponaxis=False,
+        textfont=dict(family="Georgia, serif", size=10.5),
+        marker_line_color="rgba(148, 163, 184, 0.55)",
+        marker_line_width=1,
+        hoverinfo="skip",
+    )
+    fig.update_layout(
+        title=dict(
+            text="Continuity of Outreach, Mentoring & Community Service (2008 – 2026)",
+            font=dict(family="Georgia, serif", size=15),
+            x=0,
+        ),
+        height=340,
+        margin=dict(t=48, l=10, r=20, b=35),
+        legend=dict(
+            title="",
+            orientation="h",
+            yanchor="bottom",
+            y=1.01,
+            xanchor="right",
+            x=1.0,
+            font=dict(family="Georgia, serif", size=11),
+        ),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        dragmode=False,
+    )
     return fig
 
 
@@ -79,9 +105,12 @@ def social_act_page():
         unsafe_allow_html=True,
     )
 
-    fig_outreach = plot_outreach_footprint()
-    st.pyplot(fig_outreach, use_container_width=True)
-    plt.close(fig_outreach)
+    st.plotly_chart(
+        plot_outreach_continuity(),
+        use_container_width=True,
+        theme="streamlit",
+        config={"displayModeBar": False, "scrollZoom": False},
+    )
 
     st.markdown("---")
     col_left, col_right = st.columns(2, gap="medium")
@@ -100,7 +129,7 @@ def social_act_page():
                 f"""
                 <div class="academic-card">
                     <strong>{role}</strong><br>
-                    <span style="color: #64748B;">{org} | {date_str}{link_part}</span>
+                    <span class="muted-meta">{org} | {date_str}{link_part}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -111,7 +140,7 @@ def social_act_page():
             """
             <div class="academic-card-teal">
                 <strong>Mentor, Women in Tech</strong><br>
-                <em>Huawei Technologies (Bangladesh) Ltd. (Huawei South Asia &amp; UNESCO) | 2023</em><br><br>
+                <span class="muted-meta"><em>Huawei Technologies (Bangladesh) Ltd. (Huawei South Asia &amp; UNESCO) | 2023</em></span><br><br>
                 Supported participants in exploring topics such as 5G, AI, and cloud computing within
                 an inclusive learning environment.
             </div>
@@ -143,7 +172,7 @@ def social_act_page():
                 f"""
                 <div class="academic-card">
                     <strong>{title}</strong><br>
-                    <em>{meta}</em><br>
+                    <span class="muted-meta"><em>{meta}</em></span><br>
                     <div style="margin-top: 0.3rem;">{desc}</div>
                 </div>
                 """,
