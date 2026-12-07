@@ -71,30 +71,29 @@ st.markdown(
         margin-top: -0.45rem;
         margin-bottom: 1.2rem;
     }
-    .kpi-box {
-        padding: 0.9rem 1.1rem;
+    .role-highlight-card {
+        padding: 0.95rem 1.15rem;
         border-radius: 8px;
         border: 1px solid var(--border-subtle);
+        border-top: 3px solid var(--accent-teal);
         background-color: var(--secondary-background-color);
-        text-align: left;
+        height: 100%;
+        line-height: 1.55;
     }
-    .kpi-label {
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--slate-muted);
-        margin-bottom: 0.2rem;
-    }
-    .kpi-value {
+    .role-highlight-title {
         font-family: Georgia, "Times New Roman", serif;
-        font-size: 1.22rem;
+        font-size: 1.02rem;
         font-weight: bold;
-        line-height: 1.3;
+        line-height: 1.35;
     }
-    .kpi-sub {
-        font-size: 0.84rem;
+    .role-highlight-org {
+        font-size: 0.9rem;
+        margin-top: 0.2rem;
+    }
+    .role-highlight-period {
+        font-size: 0.82rem;
         color: var(--slate-muted);
-        margin-top: 0.15rem;
+        margin-top: 0.25rem;
     }
     </style>
     """,
@@ -107,7 +106,6 @@ def plot_career_trajectory():
     plt.rcParams["font.family"] = "serif"
     plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
 
-    # Mid-tone slate text readable on both light and dark backgrounds
     txt_primary = "#7D91A3"
     txt_accent = "#CC8B3C"
     grid_col = "#7D91A3"
@@ -195,7 +193,7 @@ def plot_career_trajectory():
 
     milestones = [
         (2022.4, "Taylor & Francis\nBook Chapter (2022)", 0.88),
-        (2026.75, "2 Accepted Papers &\nISAS 2026 Champion", 0.88),
+        (2026.75, "2026 Accepted Papers &\nISAS Champion", 0.88),
     ]
     for mx, mlabel, my_txt in milestones:
         ax.scatter(mx, y_acad - 0.14, marker="D", s=52, color="#CC8B3C", edgecolors=grid_col, linewidth=0.8, zorder=5)
@@ -257,8 +255,8 @@ def home_page():
                 Government of Japan MEXT Scholarship. My research examines vision-centric 3D semantic occupancy
                 prediction, statistical uncertainty quantification, and resilient machine learning under challenging
                 real-world conditions. Building on academic training in Applied Statistics, Data Science, and Computer
-                Science along with industry experience in data analytics and software engineering, I focus on careful,
-                interpretable modeling that connects statistical rigor with practical intelligent systems.
+                Science along with industry work in data analytics, customer experience, and software engineering, I
+                focus on careful, grounded modeling that connects statistical methods with practical systems.
                 </p>
             </div>
             """,
@@ -278,21 +276,36 @@ def home_page():
             unsafe_allow_html=True,
         )
 
-    k1, k2, k3, k4 = st.columns(4, gap="medium")
-    kpis = [
-        ("Current Program", "Ph.D. (Ongoing)", "Gunma Univ. | Exp. Sep 2028"),
-        ("Research Focus", "3D Vision & Uncertainty", "Evidential Gating & Sensor ML"),
-        ("Recent Venues", "IEEE, WiML & JPCS", "Accepted 2026 Research Papers"),
-        ("Recent Recognition", "ISAS 2026 Champion", "¥100k Prize | Oct 2026"),
+    # Calm role & research cards (CEM Engineer, Data Analyst, AI Engineer)
+    r1, r2, r3 = st.columns(3, gap="medium")
+    role_highlights = [
+        (
+            "CEM Engineer",
+            "ZTE Corporation Bangladesh Ltd.",
+            "Feb 2025 – May 2025",
+            "var(--accent-olive)",
+        ),
+        (
+            "System Engineer (Data Analyst)",
+            "Huawei Technologies (Bangladesh) Ltd.",
+            "Dec 2023 – Dec 2024",
+            "var(--accent-teal)",
+        ),
+        (
+            "AI Engineer",
+            "Monos Works International",
+            "Jan 2019 – Jun 2020",
+            "var(--accent-amber)",
+        ),
     ]
-    for col, (lbl, val, sub) in zip([k1, k2, k3, k4], kpis):
+    for col, (role_title, org_name, period, border_col) in zip([r1, r2, r3], role_highlights):
         with col:
             st.markdown(
                 f"""
-                <div class="kpi-box">
-                    <div class="kpi-label">{lbl}</div>
-                    <div class="kpi-value">{val}</div>
-                    <div class="kpi-sub">{sub}</div>
+                <div class="role-highlight-card" style="border-top-color: {border_col};">
+                    <div class="role-highlight-title">{role_title}</div>
+                    <div class="role-highlight-org">{org_name}</div>
+                    <div class="role-highlight-period">{period}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
