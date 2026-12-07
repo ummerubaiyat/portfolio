@@ -1,55 +1,111 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
+import matplotlib.pyplot as plt
+
+
+def plot_outreach_footprint():
+    """Two-panel visual of community engagement categories and continuity across Bangladesh & Japan."""
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 3.2), dpi=200, gridspec_kw={"width_ratios": [1.15, 1.0]})
+    fig.patch.set_facecolor("#FFFFFF")
+    for ax in (ax1, ax2):
+        ax.set_facecolor("#FFFFFF")
+
+    # Left: Engagement by type
+    cats = [
+        "Community Volunteering",
+        "Japan STEAM & Language Outreach",
+        "Campus Leadership",
+        "Invited Talks",
+        "Technical Mentoring",
+    ]
+    counts = [10, 3, 3, 3, 1]
+    colors = ["#475569", "#4F6D44", "#2A7B7B", "#C28538", "#64748B"]
+
+    y_pos = list(range(len(cats)))
+    ax1.barh(y_pos, counts, height=0.54, color=colors, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
+    for y, c in zip(y_pos, counts):
+        ax1.text(c + 0.25, y, str(c), va="center", ha="left", fontsize=8.8, fontweight="bold", color="#1E293B")
+
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels(cats, fontsize=8.5, color="#1E293B")
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 12.2)
+    ax1.set_xticks([0, 3, 6, 9, 12])
+    ax1.set_xlabel("Number of Roles / Sessions", fontsize=8.5, color="#475569")
+    ax1.tick_params(axis="y", length=0, pad=8)
+    ax1.tick_params(axis="x", labelsize=8.3, colors="#475569")
+    ax1.grid(axis="x", linestyle="--", alpha=0.25, color="#94A3B8")
+    for spine in ["top", "right"]:
+        ax1.spines[spine].set_visible(False)
+    ax1.spines["left"].set_color("#CBD5E1")
+    ax1.spines["bottom"].set_color("#CBD5E1")
+    ax1.set_title("Contributions by Category", loc="left", fontsize=10.5, fontweight="bold", color="#1E293B", pad=8)
+
+    # Right: Continuity by era & geography
+    eras = ["2008–2015\n(Early Service)", "2016–2019\n(Univ. & Tech)", "2020–2024\n(Mentoring & AI)", "2025–2026\n(Japan & DIU)"]
+    era_counts = [3, 10, 3, 4]
+    era_cols = ["#94A3B8", "#2A7B7B", "#C28538", "#4F6D44"]
+
+    x_pos = list(range(len(eras)))
+    ax2.bar(x_pos, era_counts, width=0.52, color=era_cols, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
+    for x, c in zip(x_pos, era_counts):
+        ax2.text(x, c + 0.3, str(c), ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#1E293B")
+
+    ax2.set_xticks(x_pos)
+    ax2.set_xticklabels(eras, fontsize=8.0, color="#1E293B")
+    ax2.set_ylim(0, 12.2)
+    ax2.set_yticks([0, 4, 8, 12])
+    ax2.set_ylabel("Engagements", fontsize=8.5, color="#475569")
+    ax2.tick_params(axis="x", length=0, pad=6)
+    ax2.tick_params(axis="y", labelsize=8.3, colors="#475569")
+    ax2.grid(axis="y", linestyle="--", alpha=0.25, color="#94A3B8")
+    for spine in ["top", "right"]:
+        ax2.spines[spine].set_visible(False)
+    ax2.spines["left"].set_color("#CBD5E1")
+    ax2.spines["bottom"].set_color("#CBD5E1")
+    ax2.set_title("Community Continuity (2008 – 2026)", loc="left", fontsize=10.5, fontweight="bold", color="#1E293B", pad=8)
+
+    plt.tight_layout()
+    return fig
 
 
 def social_act_page():
     st.title("Mentoring, Outreach & Activities")
     st.markdown(
-        "<p class='section-subtitle'>STEAM education outreach in Japan, mentoring, invited talks, and community volunteering.</p>",
+        "<p class='section-subtitle'>STEAM education outreach in Japan, technical mentoring, invited talks, and community service.</p>",
         unsafe_allow_html=True,
     )
 
-    # Quantitative summary of community engagements
-    engagement_counts = pd.DataFrame(
-        {
-            "Category": [
-                "Community Volunteering",
-                "Campus Leadership",
-                "Japan STEAM & Language Outreach",
-                "Invited Talks",
-                "Technical Mentoring",
-            ],
-            "Engagements": [10, 3, 3, 3, 1],
-        }
-    ).sort_values("Engagements", ascending=True)
+    fig_outreach = plot_outreach_footprint()
+    st.pyplot(fig_outreach, use_container_width=True)
+    plt.close(fig_outreach)
 
-    fig_eng = px.bar(
-        engagement_counts,
-        x="Engagements",
-        y="Category",
-        orientation="h",
-        color="Category",
-        color_discrete_sequence=["#C28538", "#64748B", "#4F6D44", "#2A7B7B", "#475569"],
-        text="Engagements",
-    )
-    fig_eng.update_traces(textposition="outside")
-    fig_eng.update_layout(
-        title=dict(text="Overview of Outreach, Mentoring & Community Contributions", font=dict(family="Georgia, serif", size=15)),
-        xaxis=dict(title="Number of Roles / Sessions", range=[0, 12], dtick=2, gridcolor="rgba(148,163,184,0.2)"),
-        yaxis=dict(title="", automargin=True),
-        showlegend=False,
-        height=270,
-        margin=dict(t=45, l=10, r=20, b=35),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-    )
-    st.plotly_chart(fig_eng, use_container_width=True)
+    st.markdown("---")
+    col_left, col_right = st.columns(2, gap="medium")
 
-    # --- Mentoring & Invited Talks ---
-    col_m, col_t = st.columns(2, gap="medium")
+    with col_left:
+        st.subheader("Recent Japan Outreach & Volunteering")
+        recent_items = [
+            ("English Exchange Facilitator", "Gunma University Elementary School, Japan", "May & Dec 2026", None),
+            ("Volunteer Instructor, STEAM Robotics Workshop", "Takasaki High School, Japan (Featured in Jomo News)", "2026", "https://www.jomo-news.co.jp/articles/-/861242"),
+            ("English Exchange Facilitator (Global Studies)", "Isezaki Municipal Yotsuba Gakuen Secondary School, Japan", "Dec 2025", None),
+            ("Volunteer", "SDG AI Lab", "2023", None),
+        ]
+        for role, org, date_str, url in recent_items:
+            link_part = f" &middot; <a href='{url}' target='_blank'>News Feature &rarr;</a>" if url else ""
+            st.markdown(
+                f"""
+                <div class="academic-card">
+                    <strong>{role}</strong><br>
+                    <span style="color: #64748B;">{org} | {date_str}{link_part}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-    with col_m:
         st.subheader("Mentoring")
         st.markdown(
             """
@@ -63,7 +119,7 @@ def social_act_page():
             unsafe_allow_html=True,
         )
 
-    with col_t:
+    with col_right:
         st.subheader("Invited Talks")
         talks = [
             (
@@ -94,55 +150,30 @@ def social_act_page():
                 unsafe_allow_html=True,
             )
 
-    # --- Leadership & Volunteering ---
     st.markdown("---")
-    st.subheader("Leadership & Volunteering")
+    st.subheader("Earlier Leadership & Community Volunteering")
+    earlier_items = [
+        ("Campus Ambassador (DIU)", "Google Developer Group Sonargaon", "Apr – Dec 2018"),
+        ("Campus Ambassador (DIU)", "Take Back the Tech Bangladesh", "2017 – 2018"),
+        ("Campus Ambassador (DIU)", "BRAC Urban Innovation Challenge, Dhaka", "2016"),
+        ("Anchor", "Safe Net For Children, UNICEF", "2018"),
+        ("Facilitator / Volunteer", "WEDU Global", "2017 – 2020"),
+        ("Volunteer", "GDG Sonargaon, Google Developer Groups", "2016 – 2019"),
+        ("Volunteer", "DIU Higher Study Society", "2016 – 2018"),
+        ("Volunteer", "Wi-STEM: Women In STEM", "2016 – 2017"),
+        ("Volunteer", "BRAC Urban Innovation Challenge, Dhaka", "2016"),
+        ("Volunteer", "17th ICCIT, IEEE", "2014"),
+        ("Volunteer", "Pothokoli Foundation", "2012 – 2014"),
+        ("Volunteer", "Bangladesh Girl Guides Association", "2008"),
+    ]
+    st.dataframe(
+        pd.DataFrame(earlier_items, columns=["Role", "Organization", "Period"]),
+        use_container_width=True,
+        hide_index=True,
+    )
 
-    col_jp, col_bd = st.columns(2, gap="medium")
-
-    with col_jp:
-        st.markdown("#### Recent Outreach & Volunteering")
-        recent_items = [
-            ("English Exchange Facilitator", "Gunma University Elementary School, Japan", "May & Dec 2026", None),
-            ("Volunteer Instructor, STEAM Robotics Workshop", "Takasaki High School, Japan (Featured in Jomo News)", "2026", "https://www.jomo-news.co.jp/articles/-/861242"),
-            ("English Exchange Facilitator (Global Studies)", "Isezaki Municipal Yotsuba Gakuen Secondary School, Japan", "Dec 2025", None),
-            ("Volunteer", "SDG AI Lab", "2023", None),
-        ]
-        for role, org, date_str, url in recent_items:
-            link_part = f" &middot; <a href='{url}' target='_blank'>Article</a>" if url else ""
-            st.markdown(
-                f"""
-                <div class="academic-card">
-                    <strong>{role}</strong><br>
-                    <span style="color: #64748B;">{org} | {date_str}{link_part}</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    with col_bd:
-        st.markdown("#### Campus Leadership & Earlier Volunteering")
-        earlier_items = [
-            ("Campus Ambassador (DIU)", "Google Developer Group Sonargaon", "Apr – Dec 2018"),
-            ("Campus Ambassador (DIU)", "Take Back the Tech Bangladesh", "2017 – 2018"),
-            ("Campus Ambassador (DIU)", "BRAC Urban Innovation Challenge, Dhaka", "2016"),
-            ("Anchor", "Safe Net For Children, UNICEF", "2018"),
-            ("Facilitator / Volunteer", "WEDU Global", "2017 – 2020"),
-            ("Volunteer", "GDG Sonargaon, Google Developer Groups", "2016 – 2019"),
-            ("Volunteer", "DIU Higher Study Society", "2016 – 2018"),
-            ("Volunteer", "Wi-STEM: Women In STEM", "2016 – 2017"),
-            ("Volunteer", "BRAC Urban Innovation Challenge, Dhaka", "2016"),
-            ("Volunteer", "17th ICCIT, IEEE", "2014"),
-            ("Volunteer", "Pothokoli Foundation", "2012 – 2014"),
-            ("Volunteer", "Bangladesh Girl Guides Association", "2008"),
-        ]
-        df_earlier = pd.DataFrame(earlier_items, columns=["Role", "Organization", "Period"])
-        st.dataframe(df_earlier, use_container_width=True, hide_index=True)
-
-    # --- Activity Photo Gallery ---
     st.markdown("---")
     st.subheader("Activity Gallery")
-
     gallery = [
         ("https://i.imgur.com/hbcMHOt.jpeg", "KolpoKoushol: AI Music & Sequence Modeling"),
         ("https://i.imgur.com/SupTGWZ.jpeg", "Huawei Team Recognition"),
