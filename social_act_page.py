@@ -1,75 +1,5 @@
 import streamlit as st
 import pandas as pd
-import matplotlib.pyplot as plt
-
-
-def plot_outreach_footprint():
-    """Two-panel visual of community engagement categories and continuity across Bangladesh & Japan."""
-    plt.rcParams["font.family"] = "serif"
-    plt.rcParams["font.serif"] = ["DejaVu Serif", "Georgia", "Times New Roman"]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 3.2), dpi=200, gridspec_kw={"width_ratios": [1.15, 1.0]})
-    fig.patch.set_facecolor("#FFFFFF")
-    for ax in (ax1, ax2):
-        ax.set_facecolor("#FFFFFF")
-
-    # Left: Engagement by type
-    cats = [
-        "Community Volunteering",
-        "Japan STEAM & Language Outreach",
-        "Campus Leadership",
-        "Invited Talks",
-        "Technical Mentoring",
-    ]
-    counts = [10, 3, 3, 3, 1]
-    colors = ["#475569", "#4F6D44", "#2A7B7B", "#C28538", "#64748B"]
-
-    y_pos = list(range(len(cats)))
-    ax1.barh(y_pos, counts, height=0.54, color=colors, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
-    for y, c in zip(y_pos, counts):
-        ax1.text(c + 0.25, y, str(c), va="center", ha="left", fontsize=8.8, fontweight="bold", color="#1E293B")
-
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(cats, fontsize=8.5, color="#1E293B")
-    ax1.invert_yaxis()
-    ax1.set_xlim(0, 12.2)
-    ax1.set_xticks([0, 3, 6, 9, 12])
-    ax1.set_xlabel("Number of Roles / Sessions", fontsize=8.5, color="#475569")
-    ax1.tick_params(axis="y", length=0, pad=8)
-    ax1.tick_params(axis="x", labelsize=8.3, colors="#475569")
-    ax1.grid(axis="x", linestyle="--", alpha=0.25, color="#94A3B8")
-    for spine in ["top", "right"]:
-        ax1.spines[spine].set_visible(False)
-    ax1.spines["left"].set_color("#CBD5E1")
-    ax1.spines["bottom"].set_color("#CBD5E1")
-    ax1.set_title("Contributions by Category", loc="left", fontsize=10.5, fontweight="bold", color="#1E293B", pad=8)
-
-    # Right: Continuity by era & geography
-    eras = ["2008–2015\n(Early Service)", "2016–2019\n(Univ. & Tech)", "2020–2024\n(Mentoring & AI)", "2025–2026\n(Japan & DIU)"]
-    era_counts = [3, 10, 3, 4]
-    era_cols = ["#94A3B8", "#2A7B7B", "#C28538", "#4F6D44"]
-
-    x_pos = list(range(len(eras)))
-    ax2.bar(x_pos, era_counts, width=0.52, color=era_cols, edgecolor="#1E293B", linewidth=0.7, alpha=0.92, zorder=3)
-    for x, c in zip(x_pos, era_counts):
-        ax2.text(x, c + 0.3, str(c), ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#1E293B")
-
-    ax2.set_xticks(x_pos)
-    ax2.set_xticklabels(eras, fontsize=8.0, color="#1E293B")
-    ax2.set_ylim(0, 12.2)
-    ax2.set_yticks([0, 4, 8, 12])
-    ax2.set_ylabel("Engagements", fontsize=8.5, color="#475569")
-    ax2.tick_params(axis="x", length=0, pad=6)
-    ax2.tick_params(axis="y", labelsize=8.3, colors="#475569")
-    ax2.grid(axis="y", linestyle="--", alpha=0.25, color="#94A3B8")
-    for spine in ["top", "right"]:
-        ax2.spines[spine].set_visible(False)
-    ax2.spines["left"].set_color("#CBD5E1")
-    ax2.spines["bottom"].set_color("#CBD5E1")
-    ax2.set_title("Community Continuity (2008 – 2026)", loc="left", fontsize=10.5, fontweight="bold", color="#1E293B", pad=8)
-
-    plt.tight_layout()
-    return fig
 
 
 def social_act_page():
@@ -79,11 +9,6 @@ def social_act_page():
         unsafe_allow_html=True,
     )
 
-    fig_outreach = plot_outreach_footprint()
-    st.pyplot(fig_outreach, use_container_width=True)
-    plt.close(fig_outreach)
-
-    st.markdown("---")
     col_left, col_right = st.columns(2, gap="medium")
 
     with col_left:
@@ -100,7 +25,7 @@ def social_act_page():
                 f"""
                 <div class="academic-card">
                     <strong>{role}</strong><br>
-                    <span style="color: #64748B;">{org} | {date_str}{link_part}</span>
+                    <span style="color: var(--slate-muted);">{org} | {date_str}{link_part}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
