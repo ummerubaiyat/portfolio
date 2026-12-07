@@ -357,7 +357,7 @@ with st.sidebar:
             "Home",
             "Research & Publications",
             "Education & Skills",
-            "Experience & Honors",
+            "Professional Background",
             "Outreach & Activities",
         ],
         label_visibility="collapsed",
@@ -383,7 +383,7 @@ elif page == "Research & Publications":
     projects_pub_page()
 elif page == "Education & Skills":
     education_skill_page()
-elif page == "Experience & Honors":
+elif page == "Professional Background":
     exp_achievement_page()
 else:
     social_act_page()
