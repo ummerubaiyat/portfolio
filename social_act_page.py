@@ -5,27 +5,27 @@ import pandas as pd
 def social_act_page():
     st.title("Mentoring, Outreach & Activities")
     st.markdown(
-        "<p class='section-subtitle'>STEAM education outreach in Japan, technical mentoring, invited talks, and community service.</p>",
+        "<p class='section-subtitle'>School exchange sessions, mentoring, talks, and community volunteering.</p>",
         unsafe_allow_html=True,
     )
 
     col_left, col_right = st.columns(2, gap="medium")
 
     with col_left:
-        st.subheader("Recent Japan Outreach & Volunteering")
+        st.subheader("Outreach & Volunteering")
         recent_items = [
             ("English Exchange Facilitator", "Gunma University Elementary School, Japan", "May & Dec 2026", None),
-            ("Volunteer Instructor, STEAM Robotics Workshop", "Takasaki High School, Japan (Featured in Jomo News)", "2026", "https://www.jomo-news.co.jp/articles/-/861242"),
+            ("Volunteer Instructor, STEAM Robotics Workshop", "Takasaki High School, Japan", "2026", "https://www.jomo-news.co.jp/articles/-/861242"),
             ("English Exchange Facilitator (Global Studies)", "Isezaki Municipal Yotsuba Gakuen Secondary School, Japan", "Dec 2025", None),
             ("Volunteer", "SDG AI Lab", "2023", None),
         ]
         for role, org, date_str, url in recent_items:
-            link_part = f" &middot; <a href='{url}' target='_blank'>News Feature &rarr;</a>" if url else ""
+            link_part = f" &middot; <a href='{url}' target='_blank'>Jomo News</a>" if url else ""
             st.markdown(
                 f"""
                 <div class="academic-card">
                     <strong>{role}</strong><br>
-                    <span style="color: var(--slate-muted);">{org} | {date_str}{link_part}</span>
+                    <span style="color: var(--slate-muted);">{org} &middot; {date_str}{link_part}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -36,7 +36,7 @@ def social_act_page():
             """
             <div class="academic-card-teal">
                 <strong>Mentor, Women in Tech</strong><br>
-                <em>Huawei Technologies (Bangladesh) Ltd. (Huawei South Asia &amp; UNESCO) | 2023</em><br><br>
+                <em>Huawei Technologies (Bangladesh) Ltd. (Huawei South Asia &amp; UNESCO) &middot; 2023</em><br><br>
                 Supported participants in exploring topics such as 5G, AI, and cloud computing within
                 an inclusive learning environment.
             </div>
@@ -49,12 +49,12 @@ def social_act_page():
         talks = [
             (
                 "Guest Speaker, Spring Orientation Program",
-                "Daffodil International University (DIU) | Jan 2025",
+                "Daffodil International University (DIU) &middot; Jan 2025",
                 "Spoke as an alumna sharing reflections and encouragement with incoming students.",
             ),
             (
                 "Guest Speaker, Global AI Bootcamp",
-                "Microsoft Bangladesh | Dec 2019",
+                "Microsoft Bangladesh &middot; Dec 2019",
                 "Shared an introductory session on Creating Applications that can See, Hear, Speak and Understand Using Azure Cognitive Services.",
             ),
             (
@@ -76,7 +76,7 @@ def social_act_page():
             )
 
     st.markdown("---")
-    st.subheader("Earlier Leadership & Community Volunteering")
+    st.subheader("Earlier Leadership & Volunteering")
     earlier_items = [
         ("Campus Ambassador (DIU)", "Google Developer Group Sonargaon", "Apr – Dec 2018"),
         ("Campus Ambassador (DIU)", "Take Back the Tech Bangladesh", "2017 – 2018"),
